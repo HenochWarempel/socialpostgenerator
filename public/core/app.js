@@ -15,6 +15,8 @@
   const TYPE = Types.registry[typeId];
   await Types.activate(TYPE);
   const PRESETS = BRAND.types[typeId].presets;
+  // Pools (of een andere tweede taal) alleen als de klant daarvoor vaste teksten heeft; anders is de app Nederlandstalig zonder taalknop
+  const MULTI_LANG = Object.keys(PRESETS).length > 1;
   const FORMATS = TYPE.formats.filter((f) => BRAND.formats.includes(f));
   const SIZE = TYPE.sizes;
 
@@ -33,6 +35,7 @@
   /* ---------- taal van de app ---------- */
   let lang = 'nl';
   try { lang = localStorage.getItem(BRAND.id + '-lang') || 'nl'; } catch {}
+  if (!MULTI_LANG) lang = 'nl';
   const t = (k, ...a) => {
     const v = (I18N[lang] && I18N[lang][k]) ?? I18N.nl[k];
     const r = typeof v === 'function' ? v(...a) : v;
@@ -97,6 +100,7 @@
   }
   $('#fmtSeg').innerHTML = FORMATS.map((f) => `<button data-fmt="${f}" type="button" data-i18n="fmt${f[0].toUpperCase() + f.slice(1)}"></button>`).join('');
   $('#importCard').hidden = !TYPE.importer;
+  $('#langSeg').hidden = !MULTI_LANG;
   // taalkeuze van de posterteksten: alleen talen waarvoor de klant presets heeft; verborgen bij één taal
   const LANG_NAMES = { nl: 'Nederlands', pl: 'Polski' };
   $('#plSeg').innerHTML = LANGS.map((l) => `<button type="button" data-plang="${l}">${LANG_NAMES[l] || l}</button>`).join('');

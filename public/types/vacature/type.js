@@ -61,7 +61,7 @@ Types.register('vacature', {
 
   file: (s) => ({ name: s.title, title: s.title || 'Vacature', link: s.applyUrl }),
 
-  empty(A, pl = 'pl') {
+  empty(A, pl = A.presets.pl ? 'pl' : 'nl') {
     const P = A.presets[pl];
     return {
       format: 'square', posterLang: pl, title: '', employer: '', highlight: '', location: '', hours: '', contract: '', salary: '',
@@ -70,6 +70,16 @@ Types.register('vacature', {
     };
   },
   sample(A) {
+    if (!A.presets.pl) {
+      return {
+        ...this.empty(A),
+        title: 'Medewerker Technische Dienst', employer: 'Internationale machinebouwer',
+        highlight: '35 extra vrije dagen', location: 'Ulft-Varsseveld', hours: 'Dagdienst · 1 ploeg', contract: 'Vast contract',
+        tasks: ['Onderhoud en inspectie van machines', 'Storingen analyseren en verhelpen', 'Reparaties en kleine aanpassingen', 'Meewerken aan verbetering van processen'].join('\n'),
+        profile: ['Technische opleiding op mbo-niveau of vergelijkbare ervaring', 'Kennis van werktuigbouw, elektrotechniek of automatisering', 'Goede beheersing van Nederlands of Engels', 'Woonachtig in de regio Ulft-Doetinchem'].join('\n'),
+        offer: ['Dagdienst, één ploeg', '35 extra vrije dagen per jaar', 'Vast contract en een goed salaris', 'Moderne techniek en afwisselende projecten'].join('\n'),
+      };
+    }
     return {
       ...this.empty(A),
       title: 'Pracownik Działu Technicznego', employer: 'Międzynarodowy producent maszyn',
