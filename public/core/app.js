@@ -74,6 +74,7 @@
       return f;
     },
   };
+  A.kit = window.PosterKit(A);
   const EMPTY = (pl) => TYPE.empty(A, pl);
   const SAMPLE = () => TYPE.sample(A);
   try {

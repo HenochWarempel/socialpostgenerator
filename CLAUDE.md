@@ -44,7 +44,9 @@ Social-afbeeldingengenerator voor diverse kleine ondernemingen (klanten van Ware
 - `core/types.js` (register + laden), `core/app.js` (generiek: formulier bouwen uit `type.form`, `solve()` voor automatisch inkorten, controle, export). `type.js` levert o.a. `form`, `labelFields`, `formats/sizes`, `listKeys/minLi/liSelector/variants`, `empty/sample`, `renderPass(A,...)`, `checks(A, info)`, `file(state)`; zie de commentaarkop in `core/types.js`.
 - Het formulier wordt gebouwd uit `form` (fieldsets met `items`: `{k,label,ph,kind:'textarea'|'photo',grid:[...]}`); teksten via i18n-sleutels uit `strings.js`. Vaste posterteksten (`labels`) en losse teksten zoals `cta`/`terms` komen uit `presets` en wisselen mee met de posterTaal (`setPosterLang`).
 - `A` (app-API voor `type.js`): `$ $$ esc lines svg t BRAND poster presets state qrSvg fitLoop`. `fitLoop(el, over, afterSet)` zoekt de schaal `--f`.
-- Typen: **vacature** (importer: tekst/bestand/AI -> velden; alleen dit type heeft `importer`, de importkaart is anders verborgen) en **aanbieding** (titel, foto met prijs/voordeel, punten, geldigheid, voorwaarden; formaten 1:1, 4:5, story 9:16). Elk type heeft een eigen CSS met eigen `.poster`-basis; gedeelde stukken (blob/logo/voet/contactpillen) staan nog dubbel: bij het derde type naar `core/poster-base.css` trekken.
+- Typen: **vacature** (eigen css; importer: tekst/bestand/AI -> velden, alleen dit type heeft `importer`, de importkaart is anders verborgen), **aanbieding**, **evenement**, **product** en **quote**. Formaten: vacature 1:1/4:5/liggend, de andere vier 1:1/4:5/story 9:16.
+- **Gedeelde onderdelen** (alles behalve vacature): `core/poster-base.css` (poster-basis, formaten, logo-uitsnede, kop `.s-top`, `.s-body`/`.s-hero`, lijst met vinkjes `.s-list`, pil `.s-pill`, prijs en cirkel `.s-price/.s-deal`, voet `.s-foot`) en `core/kit.js` (`A.kit`: `setup, top, list, pill, deal, foot, fitBanner, commonChecks, hy, titleSize, logo`). Een type zet in `css`: `['../../core/poster-base.css', 'eigen.css']`. Quote heeft een eigen layout (`.q-*`) maar gebruikt de basis en `A.kit.logo()`. Vacature gebruikt dit bewust niet (zou de pixel-identieke poster riskeren).
+- Typen aanbieding/evenement/product delen dezelfde bouwsteen-volgorde: kop, hero (foto of vlak met prijs/datum/cirkel), lijst, pil(len), voet. `listKeys:['points']`, `limits` per formaat, `liSelector:'.s-list li'` zodat de motor (`solve`) punten laat wegvallen.
 - CSS van het type wordt vóór `core/app.css` ingevoegd: de volgorde in de cascade moet gelijk blijven (`.card h2` in `app.css` wint bewust van `.p-sec h2`; verandert de koppen als je dit omdraait).
 - Nieuw type toevoegen: map maken, `type.js`/`strings.js`/css schrijven, `types.<id>.presets` in `brand.json` van de klant. Testen met extreem lange en korte inhoud in alle formaten.
 - Regressietest vacature: poster van de vorige `main` en van deze versie vergelijken als PNG in alle formaten (moet byte-identiek zijn).
@@ -58,7 +60,7 @@ Social-afbeeldingengenerator voor diverse kleine ondernemingen (klanten van Ware
 
 ## Roadmap (nog te doen)
 1. ~~Klantconfig~~ (gedaan, zie boven). Nog open: voorwaarden/vaste teksten per type buiten `presets`, `brand.md` per klant, beschikbare types per klant.
-2. ~~Afbeeldingstypen als sjablonen~~ (gedaan: vacature + aanbieding). Nog te doen: quote, evenement, product; gedeelde posteronderdelen naar `core/poster-base.css`.
+2. ~~Afbeeldingstypen als sjablonen~~ (gedaan: vacature, aanbieding, evenement, product, quote). Mogelijk later: ander type per klantwens; tekstblokken kunnen verslepen in het voorbeeld.
 3. **Carrousel:** meerdere slides per afbeelding, export als reeks PNG's (zip) of meerdere PDF-pagina's.
 4. ~~Jenson als eerste klant migreren~~ (gedaan met stap 1); daarna eerste nieuwe klant.
 5. Optioneel: eenvoudige beheerpagina voor klanten, per klant afgeschermde link.

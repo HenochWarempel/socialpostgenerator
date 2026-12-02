@@ -1,0 +1,8 @@
+/* ===== Evenement: datum/tijd op de hero en feitenrij; de rest staat in core/poster-base.css ===== */
+.e-when{position:absolute;left:calc(22px*var(--s));bottom:calc(22px*var(--s));background:#fff;color:var(--ink);border-radius:calc(24px*var(--s));padding:calc(14px*var(--s)) calc(30px*var(--s));z-index:2;max-width:calc(100% - 44px*var(--s))}
+.e-date{font-weight:800;font-size:calc(58px*var(--s));line-height:1.08;color:var(--primary);letter-spacing:-.01em;text-wrap:balance}
+.e-time{font-size:calc(30px*var(--s));font-weight:600;margin-top:calc(2px*var(--s))}
+.poster:not(.has-photo) .e-when{position:relative;left:auto;bottom:auto;background:none;color:#fff;text-align:center;padding:0;max-width:calc(100% - 140px*var(--s))}
+.poster:not(.has-photo) .e-date{color:#fff;font-size:calc(84px*var(--s))}
+.e-facts{display:flex;flex-wrap:wrap;gap:calc(12px*var(--s))}
+.e-facts .s-pill{align-self:auto}
