@@ -27,17 +27,19 @@ Social-afbeeldingengenerator voor diverse kleine ondernemingen (klanten van Ware
 - localStorage-sleutels beginnen met de klant-`id` (zie Klantconfig).
 - AI-stap is alleen met nagebootst antwoord getest, nog niet met een echte key.
 
-## Klantconfig (gedaan, stap 1)
-- Alles klantspecifiek staat in `public/clients/<klant>/`: `brand.json`, `assets/` (logo, vormen), `fonts/`. Klant kiezen met `?klant=<naam>` (zonder parameter: `DEFAULT_CLIENT` in `brand.js`).
-- `brand.json`: `id` (ook localStorage-prefix: `<id>-poster-v1`, `-lang`, `-ai`), `name`, `colors` (`primary`, `tint`, `text`), `fonts.body` (patroon + gewichten + subsets), `logo`, `shapes` (blob/wave/union met afmetingen), `contact`, `formats`, `exampleUrl`, `types.<type>.presets` (vaste teksten per posterTaal).
-- `brand.js` laadt de config, injecteert `@font-face`, zet de app-kleuren en levert `BRAND.posterVars` (`--primary --tint --ink --font --check-w --check-a`); `app.js` zet die inline op `#poster` (inline, anders neemt de export ze niet mee).
-- CSS-variabelen op de poster heten `--primary`, `--tint`, `--ink`, `--font` (niet meer `--blue`).
-- In i18n-teksten staat `{klant}` voor de klantnaam (vervangen in `t()`).
-- Beperkingen: de vormbestanden (`wave.svg`, `union.svg`, `blob.svg`) bevatten hun eigen kleuren: per klant eigen bestanden aanleveren. Lichte tinten in `app.css` (bijv. `#e4f2f7`) zijn nog Jenson-blauw. 
-- Regressietest: poster van `main` en van deze versie als PNG vergelijken in alle drie formaten (moet byte-identiek zijn).
+## Klantconfig en hosting (stap 1 + klantrepo's)
+- **Modelleer: één kern, één repo per klant.** Deze repo (kern) bevat motor, typen en een neutrale `demo`-klant (`public/clients/demo`). Elke klant heeft een eigen repo (bijv. `socialpost-jenson`) met alleen `brand.json`, `assets/`, `fonts/` en een workflow; die bouwt kern + klantmap en publiceert via GitHub Pages. Jenson staat dus NIET meer in deze repo.
+- Nieuwe klant: `client-template/` kopiëren naar een nieuwe repo, `brand.json` + logo/vormen/lettertypen aanpassen, Settings > Pages > Source: GitHub Actions. De workflow draait `tools/build-client.sh` uit de kern; `tools/check-brand.js` controleert de config en geeft duidelijke fouten in het Actions-logboek.
+- De build zet de klantmap in `clients/<id>/` en schrijft `clients/index.json` (`{"default":"<id>"}`); `core/brand.js` leest dat als er geen `?klant=` is. Lokaal/demo: `?klant=demo`.
+- Kernversie per klant: `CORE_REF` in de klantworkflow (standaard `main`; zet op een tag voor een vaste versie). De workflow draait ook elke maandag zodat kernverbeteringen doorkomen.
+- `brand.json`: `id` (ook localStorage-prefix: `<id>-poster-v1`, `-lang`, `-ai`), `name`, `colors` (`primary`, `tint`, `text`), `fonts.body` (patroon + gewichten + subsets), `logo`, `shapes` (blob/wave/union met afmetingen; optioneel `recolor`: `{"#B0DAE7":"tint"}` herkleurt de SVG naar de huisstijl), `contact`, `formats`, `exampleUrl`, `types.<type>.presets` (vaste teksten per posterTaal).
+- `brand.js` laadt de config, injecteert `@font-face`, zet de app-kleuren en levert `BRAND.posterVars` (`--primary --tint --ink --font --check-w --check-a`) en `BRAND.shapeUrl(naam)`; `app.js` zet de variabelen inline op `#poster` (inline, anders neemt de export ze niet mee).
+- CSS-variabelen op de poster heten `--primary`, `--tint`, `--ink`, `--font` (niet `--blue`). In i18n-teksten staat `{klant}` voor de klantnaam.
+- Beperkingen: het logo is een los bestand per klant; `blob.svg` heeft een vaste grijze (`#D9D9D9`) en witte vulling. Lichte tinten in `core/app.css` (bijv. `#e4f2f7`) zijn nog Jenson-blauw.
+- Regressietest: bouw de klant met `tools/build-client.sh <klantmap> <uit>`, serveer `<uit>` en vergelijk de poster als PNG in alle formaten met de vorige versie (moet byte-identiek zijn).
 
 ## Afbeeldingstypen (gedaan, stap 2)
-- Een type = map `public/types/<id>/` met `type.js` (definitie, `Types.register`), `strings.js` (NL/PL-teksten, overschrijven de algemene teksten), `*.css` (layout) en eventueel scripts (`deps`). Het type moet ook als sleutel in `brand.json -> types` staan, anders heeft de klant het niet (en daar staan de vaste teksten/voorwaarden per taal: `presets`).
+- Een type = map `public/types/<id>/` met `type.js` (definitie, `Types.register`), `strings.js` (NL/PL-teksten, overschrijven de algemene teksten), `*.css` (layout) en eventueel scripts (`deps`). Het type moet ook als sleutel in `brand.json -> types` van de klantrepo staan, anders heeft de klant het niet (en daar staan de vaste teksten/voorwaarden per taal: `presets`).
 - Type kiezen: `?type=<id>` (zonder: eerste type in `brand.json`); keuzelijst in de kop als een klant meer dan één type heeft. Wisselen herlaadt de pagina.
 - `core/types.js` (register + laden), `core/app.js` (generiek: formulier bouwen uit `type.form`, `solve()` voor automatisch inkorten, controle, export). `type.js` levert o.a. `form`, `labelFields`, `formats/sizes`, `listKeys/minLi/liSelector/variants`, `empty/sample`, `renderPass(A,...)`, `checks(A, info)`, `file(state)`; zie de commentaarkop in `core/types.js`.
 - Het formulier wordt gebouwd uit `form` (fieldsets met `items`: `{k,label,ph,kind:'textarea'|'photo',grid:[...]}`); teksten via i18n-sleutels uit `strings.js`. Vaste posterteksten (`labels`) en losse teksten zoals `cta`/`terms` komen uit `presets` en wisselen mee met de posterTaal (`setPosterLang`).
@@ -51,7 +53,7 @@ Social-afbeeldingengenerator voor diverse kleine ondernemingen (klanten van Ware
 - `public/index.html`: app-UI (leeg geraamte; formulier, formaatknoppen en typekeuze worden door `core/app.js` gevuld).
 - `public/core/`: `app.js` (motor), `types.js`, `brand.js` (klantconfig + thema), `i18n.js` (algemene teksten), `hyphen.js`, `app.css`.
 - `public/types/<type>/`: alles per afbeeldingstype (zie boven). `vacature` heeft ook `parser.js`, `ai.js`.
-- `public/clients/<klant>/`: alles klantspecifiek (zie Klantconfig).
+- `public/clients/demo/`: neutrale voorbeeldklant. Echte klanten staan in eigen repo's (zie boven). `tools/`: bouw- en controlescripts. `client-template/`: startpunt voor een nieuwe klantrepo.
 - `public/vendor/`: libs.
 
 ## Roadmap (nog te doen)

@@ -1,11 +1,11 @@
 {
-  "id": "jenson",
-  "name": "Jenson Recruitment",
-  "exampleUrl": "https://www.jenson-recruitment.com/vacatures/…",
+  "id": "nieuwe-klant",
+  "name": "Naam van de klant",
+  "exampleUrl": "https://www.example.com/aanbieding",
   "colors": {
-    "primary": "#0089B2",
-    "tint": "#B0DAE7",
-    "text": "#00303F"
+    "primary": "#2F6F5E",
+    "tint": "#DDEBE5",
+    "text": "#14302A"
   },
   "fonts": {
     "body": {
@@ -23,7 +23,7 @@
       ]
     }
   },
-  "logo": "assets/logo.png",
+  "logo": "assets/logo.svg",
   "shapes": {
     "blob": {
       "src": "assets/blob.svg",
@@ -38,13 +38,16 @@
     "union": {
       "src": "assets/union.svg",
       "width": 1254,
-      "height": 1298
+      "height": 1298,
+      "recolor": {
+        "#B0DAE7": "tint"
+      }
     }
   },
   "contact": {
-    "phone": "+31 644 682 220",
-    "email": "hello@jenson-recruitment.com",
-    "web": "www.jenson-recruitment.com"
+    "phone": "+31 6 12 34 56 78",
+    "email": "info@example.com",
+    "web": "www.example.com"
   },
   "formats": [
     "square",

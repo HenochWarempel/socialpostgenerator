@@ -80,7 +80,7 @@ Types.register('aanbieding', {
     poster.style.setProperty('--ts', titleSize(s.title.length) + 'px');
     poster.innerHTML = `
       <div class="a-top">
-        <div class="p-blob"><img src="${BRAND.url(sh.blob.src)}" width="${sh.blob.width}" height="${sh.blob.height}" alt=""></div>
+        <div class="p-blob"><img src="${BRAND.shapeUrl('blob')}" width="${sh.blob.width}" height="${sh.blob.height}" alt=""></div>
         <img class="p-logo" src="${BRAND.url(BRAND.logo)}" alt="${esc(BRAND.name)}">
         ${L.kicker.trim() ? `<div class="a-kicker">${esc(L.kicker)}</div>` : ''}
         <h1 class="a-title">${esc(hy(s.title || 'Titel'))}</h1>
