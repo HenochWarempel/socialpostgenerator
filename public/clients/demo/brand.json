@@ -58,22 +58,6 @@
   "types": {
     "vacature": {
       "presets": {
-        "pl": {
-          "labels": {
-            "tasks": "Czym będziesz się zajmować",
-            "profile": "Czego oczekujemy",
-            "offer": "Co oferujemy",
-            "tagline": "Łączymy ludzi z pracodawcami",
-            "kicker": "Szukamy",
-            "location": "Lokalizacja",
-            "hours": "Godziny",
-            "contract": "Umowa",
-            "salary": "Wynagrodzenie",
-            "qr": "Aplikuj"
-          },
-          "cta": "Aplikuj już dziś!",
-          "ctaSub": "Napisz lub zadzwoń – odpowiemy szybko."
-        },
         "nl": {
           "labels": {
             "tasks": "Wat ga je doen?",
@@ -103,16 +87,6 @@
           "cta": "Neem contact met ons op!",
           "ctaSub": "",
           "terms": "Zolang de voorraad strekt. Niet te combineren met andere acties."
-        },
-        "pl": {
-          "labels": {
-            "kicker": "Oferta",
-            "was": "Zamiast",
-            "qr": "Zobacz online"
-          },
-          "cta": "Skontaktuj się z nami!",
-          "ctaSub": "",
-          "terms": "Do wyczerpania zapasów. Nie łączy się z innymi promocjami."
         }
       }
     },
@@ -124,15 +98,6 @@
             "qr": "Aanmelden"
           },
           "cta": "Meld je aan!",
-          "ctaSub": "",
-          "terms": ""
-        },
-        "pl": {
-          "labels": {
-            "kicker": "Wydarzenie",
-            "qr": "Zapisy"
-          },
-          "cta": "Zapisz się!",
           "ctaSub": "",
           "terms": ""
         }
@@ -148,15 +113,6 @@
           "cta": "Bestel nu!",
           "ctaSub": "",
           "terms": ""
-        },
-        "pl": {
-          "labels": {
-            "kicker": "Nowość",
-            "qr": "Zobacz online"
-          },
-          "cta": "Zamów teraz!",
-          "ctaSub": "",
-          "terms": ""
         }
       }
     },
@@ -167,14 +123,44 @@
             "kicker": "Klantervaring"
           },
           "foot": "www.example.com"
-        },
-        "pl": {
-          "labels": {
-            "kicker": "Opinia klienta"
-          },
-          "foot": "www.example.com"
+        }
+      }
+    },
+    "mededeling": {
+      "presets": {
+        "nl": {
+          "labels": {}
+        }
+      }
+    },
+    "openingstijden": {
+      "presets": {
+        "nl": {
+          "labels": {},
+          "heading": "Openingstijden deze week"
+        }
+      }
+    },
+    "fotopost": {
+      "presets": {
+        "nl": {
+          "labels": {}
         }
       }
     }
-  }
+  },
+  "palette": [
+    {
+      "name": "Hoofdkleur",
+      "color": "#2F6F5E"
+    },
+    {
+      "name": "Licht",
+      "color": "#DDEBE5"
+    },
+    {
+      "name": "Donker",
+      "color": "#14302A"
+    }
+  ]
 }

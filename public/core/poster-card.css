@@ -1,0 +1,42 @@
+/* ===== Kaart-opmaak (mededeling, openingstijden, foto-post) =====
+   Gekleurd vlak (--bg, per post gekozen uit het merkpalet), witte kaart met tekst, logo vrij in een hoek.
+   Laadt na core/poster-base.css. Maten via calc(Npx*var(--s)). */
+.poster.c-poster{background:var(--bg,var(--tint))}
+.c-card{position:relative;margin:calc(70px*var(--s)) calc(88px*var(--s)) 0;background:#fff;color:var(--ink);padding:calc(72px*var(--s)) calc(56px*var(--s));
+  display:flex;flex-direction:column;gap:calc(30px*var(--s));text-align:center;overflow:hidden}
+.a-left .c-card{text-align:left}
+.f-head .c-card{font-family:var(--font-head,var(--font))}
+.c-title{font-size:calc(var(--cs,56px)*var(--s)*.8);line-height:1.2;font-weight:700;text-wrap:balance}
+.f-head .c-title{font-weight:400}
+.c-text{font-size:calc(var(--cs,56px)*var(--s));line-height:1.25;font-weight:700;white-space:pre-line;overflow-wrap:break-word;text-wrap:balance}
+.f-head .c-text{font-weight:400}
+/* scheidslijn met punten aan de uiteinden */
+.c-div{position:relative;height:calc(5px*var(--s));background:var(--ink);margin:calc(4px*var(--s)) calc(-10px*var(--s))}
+.c-div::before,.c-div::after{content:"";position:absolute;top:50%;width:calc(28px*var(--s));height:calc(28px*var(--s));border-radius:50%;background:var(--ink);transform:translateY(-50%)}
+.c-div::before{left:calc(-6px*var(--s))}.c-div::after{right:calc(-6px*var(--s))}
+/* logo en foto onderaan */
+.c-logo{position:absolute;bottom:calc(56px*var(--s));height:calc(300px*var(--s));width:auto;z-index:2}
+.logo-right .c-logo{right:calc(70px*var(--s))}.logo-left .c-logo{left:calc(70px*var(--s))}
+.c-photo{position:absolute;bottom:calc(56px*var(--s));left:calc(88px*var(--s));width:calc(560px*var(--s));height:calc(400px*var(--s));background:var(--tint) center/cover no-repeat}
+.logo-left .c-photo{left:auto;right:calc(88px*var(--s))}
+/* openingstijden */
+.c-head{font-size:calc(44px*var(--s));font-weight:700;letter-spacing:.18em;text-transform:uppercase;line-height:1.2;text-wrap:balance}
+.f-head .c-head{font-weight:400}
+.c-rows{display:grid;grid-template-columns:max-content 1fr;column-gap:calc(30px*var(--s));row-gap:calc(10px*var(--s));text-align:left;font-size:calc(var(--cs,46px)*var(--s));line-height:1.25;letter-spacing:.07em}
+.c-row{display:contents}.c-row.full>*{grid-column:1/-1}
+.c-row.b{font-weight:700}.f-head .c-row.b{font-weight:400}
+.c-gap{grid-column:1/-1;height:calc(26px*var(--s))}
+/* foto-post */
+.c-bigphoto{position:absolute;inset:calc(86px*var(--s));border-radius:calc(56px*var(--s));background:var(--tint) center/cover no-repeat}
+.frame-rand{background:#fff!important}
+.frame-rand .c-bigphoto{inset:calc(70px*var(--s))}
+.frame-rand::after{content:"";position:absolute;inset:calc(26px*var(--s));border:calc(7px*var(--s)) solid var(--bg);pointer-events:none}
+.c-cap{position:absolute;left:50%;bottom:calc(130px*var(--s));transform:translateX(-50%);max-width:calc(100% - 340px*var(--s));width:max-content;background:#fff;color:var(--ink);
+  padding:calc(22px*var(--s)) calc(44px*var(--s));text-align:center;font-size:calc(var(--cs,44px)*var(--s));line-height:1.25;font-weight:700;border-radius:calc(18px*var(--s));text-wrap:balance}
+.f-head .c-cap{font-family:var(--font-head,var(--font));font-weight:400}
+/* met logo: het bijschrift schuift naar de andere kant zodat ze elkaar niet raken */
+.logo-right .c-cap{left:calc(130px*var(--s));transform:none;max-width:calc(100% - 520px*var(--s))}
+.logo-left .c-cap{left:auto;right:calc(130px*var(--s));transform:none;max-width:calc(100% - 520px*var(--s))}
+.frame-kader .c-logo,.frame-rand .c-logo{bottom:calc(100px*var(--s));height:calc(240px*var(--s))}
+.frame-kader.logo-right .c-logo,.frame-rand.logo-right .c-logo{right:calc(110px*var(--s))}
+.frame-kader.logo-left .c-logo,.frame-rand.logo-left .c-logo{left:calc(110px*var(--s))}

@@ -20,6 +20,7 @@ for (const [role, f] of Object.entries(b.fonts || {})) {
 if (b.logoBox) for (const k of ['left', 'top', 'width', 'height']) if (typeof b.logoBox[k] !== 'number') err(`"logoBox.${k}" moet een getal zijn.`);
 if (!b.logo || !has(b.logo)) err(`Logo ontbreekt: ${b.logo}`);
 for (const n of ['blob', 'wave', 'union']) { const s = (b.shapes || {})[n]; if (!s || !has(s.src)) err(`Vorm ontbreekt: shapes.${n}`); }
+for (const [i, p] of (b.palette || []).entries()) if (!p || !p.name || !/^#[0-9a-f]{6}$/i.test(p.color || '')) err(`"palette[${i}]" moet { "name": "...", "color": "#RRGGBB" } zijn.`);
 if (!Array.isArray(b.formats) || !b.formats.length) err('"formats" ontbreekt.');
 const types = fs.readdirSync(path.join(pub, 'types'));
 if (!b.types || !Object.keys(b.types).length) err('"types" ontbreekt: geef minstens één afbeeldingstype.');

@@ -56,6 +56,22 @@ window.PosterKit = function (A) {
       };
       return A.fitLoop(poster, over, fitTitle);
     },
+    // --- kaart-opmaak: gekleurd vlak, witte kaart, logo vrij in een hoek ---
+    cardSetup(extra) {
+      const s = A.state;
+      poster.className = `poster fmt-${s.format} c-poster logo-${s.logoPos || 'none'} f-${s.font || 'sans'} a-${s.align || 'center'} ${extra || ''}`.trim();
+      poster.lang = s.posterLang === 'pl' ? 'pl' : 'nl';
+      poster.style.setProperty('--bg', s.bg);
+    },
+    logoImg() { return A.state.logoPos && A.state.logoPos !== 'none' ? `<img class="c-logo" src="${BRAND.url(BRAND.logo)}" alt="${esc(BRAND.name)}">` : ''; },
+    // de kaart mag niet tot in logo of foto onderaan reiken
+    cardOver(card) {
+      return () => {
+        const items = A.$$('.c-logo,.c-photo', poster);
+        const limit = items.length ? Math.min(...items.map((e) => e.offsetTop)) - 24 : poster.clientHeight - 24;
+        return card.offsetTop + card.offsetHeight > limit || poster.scrollWidth > poster.clientWidth + 1;
+      };
+    },
     // meldingen die voor alle typen gelden
     commonChecks(state, info, t, { contact = true } = {}) {
       const out = [];
@@ -65,3 +81,15 @@ window.PosterKit = function (A) {
     },
   };
 };
+
+// formulierblok "Uiterlijk" voor typen met kaart-opmaak; opties: align, divider
+window.PosterKit.look = (o = {}) => ({
+  legend: 'lgLook',
+  items: [
+    { k: 'bg', kind: 'choice', label: 'fBg', options: 'palette' },
+    { k: 'font', kind: 'choice', label: 'fFont', options: [{ v: 'sans', label: 'oSans' }, { v: 'head', label: 'oSerif' }] },
+    ...(o.align ? [{ k: 'align', kind: 'choice', label: 'fAlign', options: [{ v: 'center', label: 'oCenter' }, { v: 'left', label: 'oLeftAlign' }] }] : []),
+    ...(o.divider ? [{ k: 'divider', kind: 'choice', label: 'fDivider', options: [{ v: 'yes', label: 'oYes' }, { v: 'no', label: 'oNo' }] }] : []),
+    { k: 'logoPos', kind: 'choice', label: 'fLogo', options: [{ v: 'right', label: 'oRight' }, { v: 'left', label: 'oLeft' }, { v: 'none', label: 'oNone' }] },
+  ],
+});

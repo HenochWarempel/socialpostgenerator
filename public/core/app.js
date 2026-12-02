@@ -15,6 +15,8 @@
   const TYPE = Types.registry[typeId];
   await Types.activate(TYPE);
   const PRESETS = BRAND.types[typeId].presets;
+  // Pools (of een andere tweede taal) alleen als de klant daarvoor vaste teksten heeft; anders is de app Nederlandstalig zonder taalknop
+  const MULTI_LANG = Object.keys(PRESETS).length > 1;
   const FORMATS = TYPE.formats.filter((f) => BRAND.formats.includes(f));
   const SIZE = TYPE.sizes;
 
@@ -33,6 +35,7 @@
   /* ---------- taal van de app ---------- */
   let lang = 'nl';
   try { lang = localStorage.getItem(BRAND.id + '-lang') || 'nl'; } catch {}
+  if (!MULTI_LANG) lang = 'nl';
   const t = (k, ...a) => {
     const v = (I18N[lang] && I18N[lang][k]) ?? I18N.nl[k];
     const r = typeof v === 'function' ? v(...a) : v;
@@ -97,6 +100,7 @@
   }
   $('#fmtSeg').innerHTML = FORMATS.map((f) => `<button data-fmt="${f}" type="button" data-i18n="fmt${f[0].toUpperCase() + f.slice(1)}"></button>`).join('');
   $('#importCard').hidden = !TYPE.importer;
+  $('#langSeg').hidden = !MULTI_LANG;
   // taalkeuze van de posterteksten: alleen talen waarvoor de klant presets heeft; verborgen bij één taal
   const LANG_NAMES = { nl: 'Nederlands', pl: 'Polski' };
   $('#plSeg').innerHTML = LANGS.map((l) => `<button type="button" data-plang="${l}">${LANG_NAMES[l] || l}</button>`).join('');
@@ -106,6 +110,11 @@
   function buildForm() {
     const field = (f) => {
       if (f.kind === 'photo') return `<div class="photo-row"><input type="file" id="photoFile" accept="image/*"><button class="btn ghost small" id="photoClear" type="button" data-i18n="photoClear"></button></div>`;
+      if (f.kind === 'choice') {
+        const opts = f.options === 'palette' ? BRAND.palette.map((p) => ({ v: p.color, name: p.name, color: p.color })) : f.options;
+        return `<div class="choice" data-choice="${f.k}"><div class="choice-l" data-i18n-html="${f.label}"></div><div class="seg">${opts.map((o) =>
+          `<button type="button" data-v="${esc(o.v)}"${o.color ? ` style="--sw:${esc(o.color)}" title="${esc(o.name)}"` : ''}>${o.color ? '<i></i>' : ''}${o.name ? esc(o.name) : `<span data-i18n="${o.label}"></span>`}</button>`).join('')}</div></div>`;
+      }
       if (f.kind === 'textarea') return `<textarea data-k="${f.k}" rows="${f.rows || 4}"></textarea>`;
       const ph = f.phBrand ? BRAND[f.phBrand] : f.ph;
       return `<label><span data-i18n-html="${f.label}"></span> <input data-k="${f.k}" type="${f.input || 'text'}"${ph ? ` placeholder="${esc(ph)}"` : ''}></label>`;
@@ -185,6 +194,7 @@
   function fillForm() {
     $$('[data-k]').forEach((el) => (el.value = state[el.dataset.k] ?? ''));
     $$('[data-l]').forEach((el) => (el.value = state.labels[el.dataset.l] ?? ''));
+    $$('[data-choice]').forEach((c) => $$('button', c).forEach((b) => b.classList.toggle('on', b.dataset.v === state[c.dataset.choice])));
     $$('#fmtSeg button').forEach((b) => b.classList.toggle('on', b.dataset.fmt === state.format));
     $$('#plSeg button').forEach((b) => b.classList.toggle('on', b.dataset.plang === state.posterLang));
   }
@@ -208,6 +218,7 @@
   let raf;
   const refresh = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { render(); save(); }); };
   $$('[data-k]').forEach((el) => el.addEventListener('input', () => { state[el.dataset.k] = el.value; refresh(); }));
+  $$('[data-choice] button').forEach((b) => b.addEventListener('click', () => { state[b.closest('[data-choice]').dataset.choice] = b.dataset.v; fillForm(); refresh(); }));
   $$('[data-l]').forEach((el) => el.addEventListener('input', () => { state.labels[el.dataset.l] = el.value; refresh(); }));
   $$('#fmtSeg button').forEach((b) => b.addEventListener('click', () => { state.format = b.dataset.fmt; fillForm(); refresh(); }));
 
