@@ -24,19 +24,29 @@ Social-afbeeldingengenerator voor diverse kleine ondernemingen (klanten van Ware
 - Bestandskiezer: een eigen klik-handler op de dropzone blokkeerde de `<input type=file>`; knop niet laten afhandelen door de dropzone-click.
 - `.p-facts`/`.p-fact` hebben eerdere CSS-regels die later in `poster.css` bewust worden overschreven; bij refactor de laatste waarde als waarheid nemen.
 - Flex-items in `.L-left/.L-right` mogen niet krimpen (`flex-shrink:0`), anders wordt overloop niet gemeten.
-- Staat in localStorage (`jenson-poster-v1`, `jenson-lang`): per klant een eigen sleutel gebruiken.
+- localStorage-sleutels beginnen met de klant-`id` (zie Klantconfig).
 - AI-stap is alleen met nagebootst antwoord getest, nog niet met een echte key.
+
+## Klantconfig (gedaan, stap 1)
+- Alles klantspecifiek staat in `public/clients/<klant>/`: `brand.json`, `assets/` (logo, vormen), `fonts/`. Klant kiezen met `?klant=<naam>` (zonder parameter: `DEFAULT_CLIENT` in `brand.js`).
+- `brand.json`: `id` (ook localStorage-prefix: `<id>-poster-v1`, `-lang`, `-ai`), `name`, `colors` (`primary`, `tint`, `text`), `fonts.body` (patroon + gewichten + subsets), `logo`, `shapes` (blob/wave/union met afmetingen), `contact`, `formats`, `exampleUrl`, `types.<type>.presets` (vaste teksten per posterTaal).
+- `brand.js` laadt de config, injecteert `@font-face`, zet de app-kleuren en levert `BRAND.posterVars` (`--primary --tint --ink --font --check-w --check-a`); `app.js` zet die inline op `#poster` (inline, anders neemt de export ze niet mee).
+- CSS-variabelen op de poster heten `--primary`, `--tint`, `--ink`, `--font` (niet meer `--blue`).
+- In i18n-teksten staat `{klant}` voor de klantnaam (vervangen in `t()`).
+- Beperkingen: de vormbestanden (`wave.svg`, `union.svg`, `blob.svg`) bevatten hun eigen kleuren: per klant eigen bestanden aanleveren. Lichte tinten in `app.css` (bijv. `#e4f2f7`) zijn nog Jenson-blauw. Layout/velden zijn nog vacature-specifiek (stap 2).
+- Regressietest: poster van `main` en van deze versie als PNG vergelijken in alle drie formaten (moet byte-identiek zijn).
 
 ## Bestandsoverzicht (huidige staat)
 - `public/index.html`, `app.css`: de app-UI.
 - `public/app.js`: state, formulier, renderen van de poster, solve/fit, checks, export.
-- `public/poster.css`: alle posterstijl (nu hard Jenson: kleuren, golf, blob, logo).
+- `public/poster.css`: posterlayout (vacature); kleuren/font via variabelen uit de klantconfig.
+- `public/brand.js`: laadt klantconfig en thema. `public/clients/<klant>/`: alles klantspecifiek.
 - `public/parser.js`, `ai.js`, `hyphen.js`, `i18n.js`: herkenning, AI, woordafbreking, teksten.
-- `public/assets/`: logo en vormen (Jenson); `public/vendor/`: libs.
+- `public/vendor/`: libs.
 
 ## Roadmap (nog te doen)
-1. **Klantconfig:** alles klant-specifieks naar `public/clients/<klant>/brand.json` + `assets/`: kleuren, fonts, logo, vormen, contactgegevens, voorwaarden/vaste teksten, talen, beschikbare formaten en types. Klant kiezen via `?klant=<naam>`; CSS-variabelen vanuit de config (nu hardcoded in `.poster{--blue,...}`).
+1. ~~Klantconfig~~ (gedaan, zie boven). Nog open: voorwaarden/vaste teksten per type buiten `presets`, `brand.md` per klant, beschikbare types per klant.
 2. **Afbeeldingstypen als sjablonen:** elk type (aanbieding, quote, evenement, product, carrousel) heeft een veldenlijst, een render-functie en layout-CSS; app-formulier wordt uit de veldenlijst gegenereerd in plaats van vaste vacaturevelden. Vacature blijft als type voor Jenson.
 3. **Carrousel:** meerdere slides per afbeelding, export als reeks PNG's (zip) of meerdere PDF-pagina's.
-4. **Jenson als eerste klant** migreren zodat niets verloren gaat; daarna eerste nieuwe klant.
+4. ~~Jenson als eerste klant migreren~~ (gedaan met stap 1); daarna eerste nieuwe klant.
 5. Optioneel: eenvoudige beheerpagina voor klanten, per klant afgeschermde link.

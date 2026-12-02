@@ -1,7 +1,7 @@
 :root{--olive:#00303F;--green:#0089B2;--green-d:#0089B2;--bg:#f1f6f8;--line:#d6e4ea;--ink:#00303F;--muted:#4f7280}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:"Lexend",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4}
+body{font-family:var(--font,system-ui,sans-serif);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
 .brand{display:flex;align-items:center;gap:18px}
 .brand img{height:40px;display:block}

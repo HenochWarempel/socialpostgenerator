@@ -1,4 +1,5 @@
-(function () {
+(async function () {
+  const BRAND = await window.BRAND_READY;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -8,23 +9,10 @@
   const LIMIT = { square: { tasks: 3, profile: 3, offer: 4 }, portrait: { tasks: 4, profile: 4, offer: 4 }, landscape: { tasks: 3, profile: 3, offer: 3 } };
   const FMT_NAME = { square: '1x1', portrait: '4x5', landscape: '1200x628' };
 
-  // Vaste teksten op de poster, per posterTaal. Alles blijft apart aanpasbaar in het formulier.
-  const PRESETS = {
-    pl: {
-      labels: { tasks: 'Czym będziesz się zajmować', profile: 'Czego oczekujemy', offer: 'Co oferujemy',
-        tagline: 'Łączymy ludzi z pracodawcami', kicker: 'Szukamy',
-        location: 'Lokalizacja', hours: 'Godziny', contract: 'Umowa', salary: 'Wynagrodzenie', qr: 'Aplikuj' },
-      cta: 'Aplikuj już dziś!', ctaSub: 'Napisz lub zadzwoń – odpowiemy szybko.',
-    },
-    nl: {
-      labels: { tasks: 'Wat ga je doen?', profile: 'Wat vragen we?', offer: 'Wat bieden we?',
-        tagline: 'Wij verbinden mensen met werkgevers', kicker: 'Wij zoeken',
-        location: 'Locatie', hours: 'Uren', contract: 'Dienstverband', salary: 'Salaris', qr: 'Solliciteer' },
-      cta: 'Solliciteer nu!', ctaSub: 'Bel of mail ons – we reageren snel.',
-    },
-  };
+  // Vaste teksten op de poster, per posterTaal: komen uit de klantconfig (brand.json). Alles blijft apart aanpasbaar in het formulier.
+  const PRESETS = BRAND.types.vacature.presets;
   const DEFAULT_LABELS = PRESETS.pl.labels;
-  const CONTACT_DEFAULTS = { phone: '+31 644 682 220', email: 'hello@jenson-recruitment.com', web: 'www.jenson-recruitment.com' };
+  const CONTACT_DEFAULTS = { phone: '', email: '', web: '', ...BRAND.contact };
   const EMPTY = (pl = 'pl') => ({
     format: 'square', posterLang: pl, title: '', employer: '', highlight: '', location: '', hours: '', contract: '', salary: '',
     tasks: '', profile: '', offer: '', reference: '', applyUrl: '', photo: null,
@@ -52,8 +40,12 @@
 
   /* ---------- taal van de app ---------- */
   let lang = 'nl';
-  try { lang = localStorage.getItem('jenson-lang') || 'nl'; } catch {}
-  const t = (k, ...a) => { const v = (I18N[lang] && I18N[lang][k]) ?? I18N.nl[k]; return typeof v === 'function' ? v(...a) : v; };
+  try { lang = localStorage.getItem(BRAND.id + '-lang') || 'nl'; } catch {}
+  const t = (k, ...a) => {
+    const v = (I18N[lang] && I18N[lang][k]) ?? I18N.nl[k];
+    const r = typeof v === 'function' ? v(...a) : v;
+    return typeof r === 'string' ? r.replace(/\{klant\}/g, BRAND.name) : r;
+  };
   function applyLang() {
     document.documentElement.lang = lang;
     $$('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
@@ -61,26 +53,31 @@
     $$('[data-i18n-ph]').forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
     $$('#langSeg button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
     if (typeof updateAiUi === 'function' && $('#aiKey')) updateAiUi();
-    document.title = (lang === 'pl' ? 'Generator plakatów ofert pracy' : 'Vacatureposter-generator') + ' – Jenson Recruitment';
+    document.title = (lang === 'pl' ? 'Generator plakatów ofert pracy' : 'Vacatureposter-generator') + ' – ' + BRAND.name;
   }
 
   /* ---------- state ---------- */
-  const KEY = 'jenson-poster-v1';
+  const KEY = BRAND.id + '-poster-v1';
   let state = EMPTY();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     state = saved ? { ...EMPTY(), ...saved, labels: { ...DEFAULT_LABELS, ...(saved.labels || {}) } } : SAMPLE();
   } catch { state = SAMPLE(); }
+  if (!BRAND.formats.includes(state.format)) state.format = BRAND.formats[0];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { try { localStorage.setItem(KEY, JSON.stringify({ ...state, photo: null })); } catch {} } };
 
   /* ---------- poster ---------- */
   const poster = $('#poster');
+  for (const [k, v] of Object.entries(BRAND.posterVars)) poster.style.setProperty(k, v);
+  $('#brandLogo').src = BRAND.url(BRAND.logo); $('#brandLogo').alt = BRAND.name;
+  $('#applyUrl').placeholder = BRAND.exampleUrl || 'https://…';
+  $$('#fmtSeg button').forEach((b) => { b.hidden = !BRAND.formats.includes(b.dataset.fmt); });
   let lastFit = 1;
 
   function qrSvg(url) {
     try {
       const q = qrcode(0, 'M'); q.addData(url); q.make();
-      return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace(/fill="black"/g, 'fill="#00303F"');
+      return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace(/fill="black"/g, `fill="${BRAND.colors.text}"`);
     } catch { return ''; }
   }
 
@@ -109,7 +106,7 @@
           <h1 class="p-title">${esc(hy(s.title || 'Functietitel'))}</h1>
           ${s.employer.trim() ? `<div class="p-employer">${esc(hy(s.employer))}</div>` : ''}
           ${s.highlight.trim() ? `<div class="p-badge">${esc(s.highlight)}</div>` : ''}`;
-    const blob = `<div class="p-blob"><img src="assets/blob.svg" width="572" height="167" alt=""></div><img class="p-logo" src="assets/logo.png" alt="Jenson Recruitment">`;
+    const blob = `<div class="p-blob"><img src="${BRAND.url(BRAND.shapes.blob.src)}" width="${BRAND.shapes.blob.width}" height="${BRAND.shapes.blob.height}" alt=""></div><img class="p-logo" src="${BRAND.url(BRAND.logo)}" alt="${esc(BRAND.name)}">`;
     const foot = `<footer class="p-foot">
         <div class="p-cta"><div class="p-cta-t">${esc(s.cta)}</div>${s.ctaSub.trim() ? `<div class="p-cta-s">${esc(s.ctaSub)}</div>` : ''}</div>
         <div class="p-contact">${contact.map(([k, v]) => `<div>${svg(k)}<span>${esc(v)}</span></div>`).join('')}</div>
@@ -136,8 +133,8 @@
         <div class="p-bgtop"${hasPhoto ? ` style="background-image:url('${s.photo}')"` : ''}></div>
         <div class="p-top">${blob}${facts.length ? `<div class="p-facts">${factHtml}</div>` : ''}</div>
         <div class="p-main">
-          <img class="p-wave" src="assets/wave.svg" width="1174" height="96" alt="">
-          <img class="p-union" src="assets/union.svg" width="1254" height="1298" alt="">
+          <img class="p-wave" src="${BRAND.url(BRAND.shapes.wave.src)}" width="${BRAND.shapes.wave.width}" height="${BRAND.shapes.wave.height}" alt="">
+          <img class="p-union" src="${BRAND.url(BRAND.shapes.union.src)}" width="${BRAND.shapes.union.width}" height="${BRAND.shapes.union.height}" alt="">
           <div class="p-content">${titleHtml}${cols}${sec('offer', 'p-offer')}</div>
         </div>
         ${foot}`;
@@ -326,18 +323,19 @@
   }
 
   /* ---------- AI (eigen OpenAI-key van de gebruiker, rechtstreeks naar OpenAI) ---------- */
+  const AI_KEY = BRAND.id + '-ai';
   const AI = { key: '', model: 'gpt-4o-mini', on: false, remember: false };
   (function loadAi() {
     try {
-      let raw = localStorage.getItem('jenson-ai');
-      if (raw) AI.remember = true; else raw = sessionStorage.getItem('jenson-ai');
+      let raw = localStorage.getItem(AI_KEY);
+      if (raw) AI.remember = true; else raw = sessionStorage.getItem(AI_KEY);
       if (raw) { const o = JSON.parse(raw); AI.key = o.key || ''; AI.model = o.model || AI.model; AI.on = !!o.on; }
     } catch {}
   })();
   function saveAi() {
     try {
-      localStorage.removeItem('jenson-ai'); sessionStorage.removeItem('jenson-ai');
-      if (AI.key) (AI.remember ? localStorage : sessionStorage).setItem('jenson-ai', JSON.stringify({ key: AI.key, model: AI.model, on: AI.on }));
+      localStorage.removeItem(AI_KEY); sessionStorage.removeItem(AI_KEY);
+      if (AI.key) (AI.remember ? localStorage : sessionStorage).setItem(AI_KEY, JSON.stringify({ key: AI.key, model: AI.model, on: AI.on }));
     } catch {}
   }
   const aiActive = () => AI.on && !!AI.key.trim();
@@ -399,31 +397,15 @@
   };
 
   /* ---------- export ---------- */
-  let fontCss;
-  async function embedFonts() {
-    if (fontCss) return fontCss;
-    const faces = [['400', 'latin'], ['400', 'latin-ext'], ['600', 'latin'], ['600', 'latin-ext'], ['700', 'latin'], ['700', 'latin-ext']];
-    const ranges = {
-      latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212',
-      'latin-ext': 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF',
-    };
-    const toB64 = (buf) => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
-    const parts = await Promise.all(faces.map(async ([w, sub]) => {
-      const buf = await (await fetch(`fonts/lexend-${sub}-${w}-normal.woff2`)).arrayBuffer();
-      return `@font-face{font-family:"Lexend";font-weight:${w};src:url(data:font/woff2;base64,${toB64(buf)}) format("woff2");unicode-range:${ranges[sub]}}`;
-    }));
-    return (fontCss = parts.join('\n'));
-  }
-
   async function makePng() {
     await document.fonts.ready;
     const [pw, ph] = SIZE[state.format];
-    const opts = { pixelRatio: Number($('#scale').value), width: pw, height: ph, fontEmbedCSS: await embedFonts(), style: { transform: 'none', left: '0', top: '0' }, backgroundColor: '#ffffff' };
+    const opts = { pixelRatio: Number($('#scale').value), width: pw, height: ph, fontEmbedCSS: await BRAND.embedFontCss(), style: { transform: 'none', left: '0', top: '0' }, backgroundColor: '#ffffff' };
     await htmlToImage.toPng(poster, opts);           // eerste ronde laadt afbeeldingen/lettertypen in
     return htmlToImage.toPng(poster, opts);
   }
   const slug = (s) => (s || 'vacature').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'vacature';
-  const fname = (ext) => `jenson-${slug(state.title)}-${FMT_NAME[state.format]}.${ext}`;
+  const fname = (ext) => `${BRAND.id}-${slug(state.title)}-${FMT_NAME[state.format]}.${ext}`;
   function save2(blobOrUrl, name) {
     const a = document.createElement('a');
     a.href = typeof blobOrUrl === 'string' ? blobOrUrl : URL.createObjectURL(blobOrUrl); a.download = name;
@@ -433,7 +415,7 @@
     const [pw, ph] = SIZE[state.format];
     const w = pw * 0.75, h = ph * 0.75;            // 96 dpi px -> pt
     const pdf = new window.jspdf.jsPDF({ orientation: w > h ? 'l' : 'p', unit: 'pt', format: [w, h], compress: true });
-    pdf.setProperties({ title: state.title || 'Vacature', author: 'Jenson Recruitment' });
+    pdf.setProperties({ title: state.title || 'Vacature', author: BRAND.name });
     pdf.addImage(dataUrl, 'PNG', 0, 0, w, h);
     if (/^https?:\/\//i.test(state.applyUrl)) pdf.link(0, 0, w, h, { url: state.applyUrl });
     return pdf.output('blob');
@@ -458,7 +440,7 @@
   /* ---------- start ---------- */
   $$('#langSeg button').forEach((b) => b.addEventListener('click', () => {
     lang = b.dataset.lang;
-    try { localStorage.setItem('jenson-lang', lang); } catch {}
+    try { localStorage.setItem(BRAND.id + '-lang', lang); } catch {}
     applyLang();
     $('#parseNotice').hidden = true;
     render();
