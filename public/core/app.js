@@ -82,13 +82,27 @@
   const LANGS = Object.keys(PRESETS);                          // talen waarin deze klant vaste posterteksten heeft
   const EMPTY = (pl) => TYPE.empty(A, LANGS.includes(pl) ? pl : LANGS.includes('nl') ? 'nl' : LANGS[0]);
   const SAMPLE = () => TYPE.sample(A);
+  // Carrousel: een deck met 1 tot 10 slides; `state` is steeds de actieve slide. Eén slide wordt opgeslagen zoals vroeger
+  // (zodat bestaande gegevens blijven werken), meerdere als { slides, active }.
+  const normalize = (sv) => {
+    const s = { ...EMPTY(), ...sv, labels: { ...EMPTY().labels, ...(sv.labels || {}) } };
+    if (!FORMATS.includes(s.format)) s.format = FORMATS[0];
+    if (!LANGS.includes(s.posterLang)) s.posterLang = EMPTY().posterLang;
+    return s;
+  };
+  const MAX_SLIDES = 10;
+  const deck = { slides: [], active: 0 };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    state = saved ? { ...EMPTY(), ...saved, labels: { ...EMPTY().labels, ...(saved.labels || {}) } } : SAMPLE();
-  } catch { state = SAMPLE(); }
-  if (!FORMATS.includes(state.format)) state.format = FORMATS[0];
-  if (!LANGS.includes(state.posterLang)) state.posterLang = EMPTY().posterLang;
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { try { localStorage.setItem(KEY, JSON.stringify({ ...state, photo: null })); } catch {} } };
+    if (saved && Array.isArray(saved.slides) && saved.slides.length) { deck.slides = saved.slides.slice(0, MAX_SLIDES).map(normalize); deck.active = Math.min(saved.active || 0, deck.slides.length - 1); }
+    else deck.slides = [saved ? normalize(saved) : normalize(SAMPLE())];
+  } catch { deck.slides = [normalize(SAMPLE())]; }
+  state = deck.slides[deck.active];
+  const setState = (s) => { state = s; deck.slides[deck.active] = s; };
+  const save = () => {
+    const pack = (strip) => { const f = (s) => (strip ? { ...s, photo: null } : s); return deck.slides.length === 1 ? f(deck.slides[0]) : { slides: deck.slides.map(f), active: deck.active }; };
+    try { localStorage.setItem(KEY, JSON.stringify(pack(false))); } catch { try { localStorage.setItem(KEY, JSON.stringify(pack(true))); } catch {} }
+  };
 
   /* ---------- opmaak van de pagina ---------- */
   for (const [k, v] of Object.entries(BRAND.posterVars)) poster.style.setProperty(k, v);
@@ -263,12 +277,12 @@
   $$('[data-k]').forEach((el) => el.addEventListener('input', () => { state[el.dataset.k] = el.value; refresh(); }));
   $$('[data-choice] button').forEach((b) => b.addEventListener('click', () => { state[b.closest('[data-choice]').dataset.choice] = b.dataset.v; fillForm(); refresh(); }));
   $$('[data-l]').forEach((el) => el.addEventListener('input', () => { state.labels[el.dataset.l] = el.value; refresh(); }));
-  $$('#fmtSeg button').forEach((b) => b.addEventListener('click', () => { state.format = b.dataset.fmt; fillForm(); refresh(); }));
+  $$('#fmtSeg button').forEach((b) => b.addEventListener('click', () => { deck.slides.forEach((s) => (s.format = b.dataset.fmt)); fillForm(); refresh(); }));
 
-  $('#btnSample').onclick = () => { const fmt = state.format; state = SAMPLE(); state.format = FORMATS.includes(fmt) ? fmt : FORMATS[0]; fillForm(); refresh(); $('#parseNotice').hidden = true; };
+  $('#btnSample').onclick = () => { const fmt = state.format; setState(SAMPLE()); state.format = FORMATS.includes(fmt) ? fmt : FORMATS[0]; fillForm(); refresh(); $('#parseNotice').hidden = true; };
   $('#btnReset').onclick = () => {
     if (!confirm(t('confirmReset'))) return;
-    const fmt = state.format; state = EMPTY(state.posterLang); state.format = fmt; fillForm(); refresh(); $('#parseNotice').hidden = true;
+    const fmt = state.format; deck.slides.length = 0; deck.active = 0; deck.slides.push(EMPTY(state.posterLang)); state = deck.slides[0]; state.format = fmt; fillForm(); refresh(); renderSlideBar(); $('#parseNotice').hidden = true;
   };
 
   /* ---------- foto ---------- */
@@ -429,6 +443,59 @@
     } catch (err) { console.error(err); showNotice('#exportMsg', 'err', t('failed', esc(err.message || err))); }
     finally { btns.forEach((b) => (b.disabled = false)); }
   }
+  // alle slides achter elkaar renderen en exporteren (ZIP met PNG's, of één PDF met meerdere pagina's)
+  const b64bytes = (dataUrl) => { const bin = atob(dataUrl.split(',')[1]); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; };
+  async function exportDeck(kind) {
+    const btns = $$('.downloads button'); btns.forEach((b) => (b.disabled = true));
+    showNotice('#exportMsg', '', t('generating'));
+    const was = deck.active;
+    try {
+      const pngs = [];
+      for (let i = 0; i < deck.slides.length; i++) {
+        deck.active = i; state = deck.slides[i]; render();
+        await document.fonts.ready;
+        pngs.push(await makePng());
+      }
+      const base = `${BRAND.id}-${slug(TYPE.file(deck.slides[0]).name)}`, fmtName = TYPE.fileNames[deck.slides[0].format];
+      if (kind === 'zip') {
+        const files = pngs.map((p, i) => ({ name: `${base}-${String(i + 1).padStart(2, '0')}-${fmtName}.png`, data: b64bytes(p) }));
+        save2(Zip.build(files), `${base}-${fmtName}.zip`);
+      } else {
+        const [pw, ph] = SIZE[deck.slides[0].format], w = pw * 0.75, h = ph * 0.75;
+        const pdf = new window.jspdf.jsPDF({ orientation: w > h ? 'l' : 'p', unit: 'pt', format: [w, h], compress: true });
+        pdf.setProperties({ title: TYPE.file(deck.slides[0]).title, author: BRAND.name });
+        pngs.forEach((p, i) => { if (i) pdf.addPage([w, h], w > h ? 'l' : 'p'); pdf.addImage(p, 'PNG', 0, 0, w, h); });
+        save2(pdf.output('blob'), `${base}-${fmtName}.pdf`);
+      }
+      showNotice('#exportMsg', '', t('done'));
+      setTimeout(() => ($('#exportMsg').hidden = true), 4000);
+    } catch (err) { console.error(err); showNotice('#exportMsg', 'err', t('failed', esc(err.message || err))); }
+    finally { deck.active = was; state = deck.slides[was]; render(); btns.forEach((b) => (b.disabled = false)); }
+  }
+  $('#dlZip').onclick = () => exportDeck('zip');
+  $('#dlPdfAll').onclick = () => exportDeck('pdf');
+
+  /* ---------- slidebalk (carrousel) ---------- */
+  function renderSlideBar() {
+    const n = deck.slides.length, bar = $('#slideBar');
+    bar.innerHTML = `${n > 1 ? `<div class="seg">${deck.slides.map((_, i) => `<button type="button" data-act="go" data-i="${i}" class="${i === deck.active ? 'on' : ''}">${i + 1}</button>`).join('')}</div>` : ''}
+      <button class="btn ghost small" type="button" data-act="add"${n >= MAX_SLIDES ? ' disabled' : ''}>${esc(t('slideAdd'))}</button>
+      ${n > 1 ? `<button class="btn ghost small" type="button" data-act="left"${deck.active === 0 ? ' disabled' : ''} title="${esc(t('slideLeft'))}">←</button>
+      <button class="btn ghost small" type="button" data-act="right"${deck.active === n - 1 ? ' disabled' : ''} title="${esc(t('slideRight'))}">→</button>
+      <button class="btn ghost small" type="button" data-act="del">${esc(t('slideDel'))}</button>` : ''}
+      ${n > 1 ? `<span class="hint small">${esc(t('carouselHint', n))}</span>` : ''}`;
+    $('#dlZip').hidden = $('#dlPdfAll').hidden = n < 2;
+  }
+  const goSlide = (i) => { deck.active = i; state = deck.slides[i]; $('#parseNotice').hidden = true; fillForm(); refresh(); renderSlideBar(); };
+  $('#slideBar').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+    const act = b.dataset.act, a = deck.active, n = deck.slides.length;
+    if (act === 'go') return goSlide(Number(b.dataset.i));
+    if (act === 'add' && n < MAX_SLIDES) { deck.slides.splice(a + 1, 0, JSON.parse(JSON.stringify(state))); return goSlide(a + 1); }
+    if (act === 'del' && n > 1) { deck.slides.splice(a, 1); return goSlide(Math.min(a, n - 2)); }
+    if ((act === 'left' && a > 0) || (act === 'right' && a < n - 1)) { const j = act === 'left' ? a - 1 : a + 1; [deck.slides[a], deck.slides[j]] = [deck.slides[j], deck.slides[a]]; return goSlide(j); }
+  });
+
   $('#dlPng').onclick = () => runExport('png');
   $('#dlPdf').onclick = () => runExport('pdf');
   $('#dlAll').onclick = () => runExport('all');
@@ -438,13 +505,15 @@
     lang = b.dataset.lang;
     try { localStorage.setItem(BRAND.id + '-lang', lang); } catch {}
     applyLang();
+    renderSlideBar();
     $('#parseNotice').hidden = true;
     render();
   }));
   applyLang();
+  renderSlideBar();
   updateAiUi();
   fillForm();
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { render(); });
   render();
-  window.__poster = { get state() { return state; }, render, makePng, makePdf };
+  window.__poster = { get state() { return state; }, get deck() { return deck; }, render, makePng, makePdf };
 })();

@@ -89,3 +89,7 @@ label.typesel{display:inline-flex;align-items:center;gap:8px;font-size:14px;marg
 .move-bar .btn.on{background:var(--olive);border-color:var(--olive);color:#fff}
 .stage.moving #poster [data-move]{outline:3px dashed #0a7cff;outline-offset:4px;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
 .stage.moving #poster [data-move]:hover{background-color:rgba(10,124,255,.08)}
+
+/* carrousel */
+.slide-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0}
+.slide-bar .seg button{min-width:36px}
