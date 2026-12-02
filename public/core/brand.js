@@ -67,6 +67,8 @@
     };
 
     // thema van de app zelf
+    // palet voor de achtergrondkleur per post (typen met kaart-opmaak); zonder palet: de hoofdkleur
+    brand.palette = (brand.palette && brand.palette.length) ? brand.palette : [{ name: 'Standaard', color: brand.colors.primary }];
     const c = brand.colors, fam = `"${font.family}",system-ui,sans-serif`;
     const root = document.documentElement.style;
     root.setProperty('--olive', c.text); root.setProperty('--green', c.primary); root.setProperty('--green-d', c.primary); root.setProperty('--ink', c.text);

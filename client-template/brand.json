@@ -175,6 +175,42 @@
           "foot": "www.example.com"
         }
       }
+    },
+    "mededeling": {
+      "presets": {
+        "nl": {
+          "labels": {}
+        }
+      }
+    },
+    "openingstijden": {
+      "presets": {
+        "nl": {
+          "labels": {},
+          "heading": "Openingstijden deze week"
+        }
+      }
+    },
+    "fotopost": {
+      "presets": {
+        "nl": {
+          "labels": {}
+        }
+      }
     }
-  }
+  },
+  "palette": [
+    {
+      "name": "Hoofdkleur",
+      "color": "#2F6F5E"
+    },
+    {
+      "name": "Licht",
+      "color": "#DDEBE5"
+    },
+    {
+      "name": "Donker",
+      "color": "#14302A"
+    }
+  ]
 }
