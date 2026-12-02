@@ -105,15 +105,15 @@ Types.register('vacature', {
     const hasPhoto = !!s.photo && !land;
     const sec = (k, cls = '') => {
       const items = lists[k].slice(0, shown[k]);
-      return items.length ? `<section class="p-sec ${cls}"><h2>${esc(L[k])}</h2><ul>${items.map((i) => `<li>${esc(hy(i))}</li>`).join('')}</ul></section>` : '';
+      return items.length ? `<section class="p-sec ${cls}" data-move="${k}"><h2>${esc(L[k])}</h2><ul>${items.map((i) => `<li>${esc(hy(i))}</li>`).join('')}</ul></section>` : '';
     };
     const contact = [['phone', s.phone], ['email', s.email], ['web', s.web]].filter(([, v]) => v && v.trim());
     const qr = s.applyUrl.trim() ? A.qrSvg(s.applyUrl.trim()) : '';
     const factHtml = facts.map((k) => `<div class="p-fact"><div class="p-ico">${svg(k)}</div><div class="p-fact-t"><div class="p-fact-l">${esc(L[k])}</div><div class="p-fact-v">${esc(s[k])}</div></div></div>`).join('');
     const titleHtml = `${L.kicker.trim() && land ? `<div class="p-employer" style="margin:0 0 10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:calc(18px*var(--s))">${esc(L.kicker)}</div>` : ''}
-          <h1 class="p-title">${esc(hy(s.title || 'Functietitel'))}</h1>
-          ${s.employer.trim() ? `<div class="p-employer">${esc(hy(s.employer))}</div>` : ''}
-          ${s.highlight.trim() ? `<div class="p-badge">${esc(s.highlight)}</div>` : ''}`;
+          <h1 class="p-title" data-move="title">${esc(hy(s.title || 'Functietitel'))}</h1>
+          ${s.employer.trim() ? `<div class="p-employer" data-move="employer">${esc(hy(s.employer))}</div>` : ''}
+          ${s.highlight.trim() ? `<div class="p-badge" data-move="badge">${esc(s.highlight)}</div>` : ''}`;
     const sh = BRAND.shapes;
     const blob = `<div class="p-blob"><img src="${BRAND.shapeUrl('blob')}" width="${sh.blob.width}" height="${sh.blob.height}" alt=""></div><img class="p-logo" src="${BRAND.url(BRAND.logo)}" alt="${esc(BRAND.name)}"${BRAND.logoStyle() ? ` style="${BRAND.logoStyle()}"` : ''}>`;
     const foot = `<footer class="p-foot">

@@ -42,7 +42,7 @@ Types.register('fotopost', {
     poster.style.setProperty('--cs', (cap.length <= 30 ? 52 : cap.length <= 60 ? 44 : 38) + 'px');
     poster.innerHTML = `
       <div class="c-bigphoto"${s.photo ? ` style="background-image:url('${s.photo}')"` : ''}></div>
-      ${cap ? `<div class="c-cap">${esc(cap)}</div>` : ''}
+      ${cap ? `<div class="c-cap" data-move="caption">${esc(cap)}</div>` : ''}
       ${K.logoImg()}`;
     const capEl = A.$('.c-cap', poster);
     const fit = capEl ? A.fitLoop(poster, () => capEl.scrollHeight > capEl.clientHeight + 1 || capEl.offsetHeight > poster.clientHeight * 0.3) : 1;

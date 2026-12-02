@@ -52,10 +52,10 @@ Types.register('quote', {
     poster.innerHTML = `
       ${K.logo()}
       <div class="q-body">
-        ${L.kicker.trim() ? `<div class="q-kicker">${esc(L.kicker)}</div>` : ''}
+        ${L.kicker.trim() ? `<div class="q-kicker" data-move="kicker">${esc(L.kicker)}</div>` : ''}
         <svg class="q-mark" viewBox="0 0 64 48" aria-hidden="true"><path d="M0 48V28C0 12 9 2 25 0l2 8C18 10 14 16 14 22h12v26zM36 48V28C36 12 45 2 61 0l2 8C54 10 50 16 50 22h12v26z"/></svg>
-        <blockquote class="q-text">${esc(K.hy(text || 'Quote'))}</blockquote>
-        ${s.author.trim() || s.role.trim() ? `<div class="q-author">
+        <blockquote class="q-text" data-move="quote">${esc(K.hy(text || 'Quote'))}</blockquote>
+        ${s.author.trim() || s.role.trim() ? `<div class="q-author" data-move="author">
           ${s.photo ? `<div class="q-photo" style="background-image:url('${s.photo}')"></div>` : ''}
           <div>${s.author.trim() ? `<div class="q-name">${esc(s.author)}</div>` : ''}${s.role.trim() ? `<div class="q-role">${esc(s.role)}</div>` : ''}</div>
         </div>` : ''}
