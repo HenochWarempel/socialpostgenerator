@@ -105,7 +105,7 @@ Types.register('vacature', {
           ${s.employer.trim() ? `<div class="p-employer">${esc(hy(s.employer))}</div>` : ''}
           ${s.highlight.trim() ? `<div class="p-badge">${esc(s.highlight)}</div>` : ''}`;
     const sh = BRAND.shapes;
-    const blob = `<div class="p-blob"><img src="${BRAND.shapeUrl('blob')}" width="${sh.blob.width}" height="${sh.blob.height}" alt=""></div><img class="p-logo" src="${BRAND.url(BRAND.logo)}" alt="${esc(BRAND.name)}">`;
+    const blob = `<div class="p-blob"><img src="${BRAND.shapeUrl('blob')}" width="${sh.blob.width}" height="${sh.blob.height}" alt=""></div><img class="p-logo" src="${BRAND.url(BRAND.logo)}" alt="${esc(BRAND.name)}"${BRAND.logoStyle() ? ` style="${BRAND.logoStyle()}"` : ''}>`;
     const foot = `<footer class="p-foot">
         <div class="p-cta"><div class="p-cta-t">${esc(s.cta)}</div>${s.ctaSub.trim() ? `<div class="p-cta-s">${esc(s.ctaSub)}</div>` : ''}</div>
         <div class="p-contact">${contact.map(([k, v]) => `<div>${svg(k)}<span>${esc(v)}</span></div>`).join('')}</div>

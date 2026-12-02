@@ -4,7 +4,7 @@ window.PosterKit = function (A) {
   const { $, esc, svg, poster, BRAND } = A;
   const hy = (txt) => (A.state.posterLang === 'nl' ? Hyphen.hyphenate(String(txt)) : String(txt));
   const titleSize = (len) => (len <= 20 ? 76 : len <= 32 ? 66 : len <= 46 ? 58 : 50);
-  const logo = () => `<div class="p-blob"><img src="${BRAND.shapeUrl('blob')}" width="${BRAND.shapes.blob.width}" height="${BRAND.shapes.blob.height}" alt=""></div><img class="p-logo" src="${BRAND.url(BRAND.logo)}" alt="${esc(BRAND.name)}">`;
+  const logo = () => `<div class="p-blob"><img src="${BRAND.shapeUrl('blob')}" width="${BRAND.shapes.blob.width}" height="${BRAND.shapes.blob.height}" alt=""></div><img class="p-logo" src="${BRAND.url(BRAND.logo)}" alt="${esc(BRAND.name)}"${BRAND.logoStyle() ? ` style="${BRAND.logoStyle()}"` : ''}>`;
   return {
     hy, titleSize, logo,
     // zet klasse, taal en titelgrootte van de poster
@@ -35,7 +35,7 @@ window.PosterKit = function (A) {
     // voet: oproep + contact uit de klantconfig + optionele QR en voorwaarden
     foot(L) {
       const s = A.state;
-      const contact = [['phone', s.phone], ['email', s.email], ['web', s.web]].filter(([, v]) => v && v.trim());
+      const contact = [['phone', s.phone], ['email', s.email], ['web', s.web], ['location', s.address]].filter(([, v]) => v && v.trim());
       const qr = s.applyUrl && s.applyUrl.trim() ? A.qrSvg(s.applyUrl.trim()) : '';
       return `<footer class="s-foot">
         <div class="s-cta"><div class="s-cta-t">${esc(s.cta)}</div>${s.ctaSub && s.ctaSub.trim() ? `<div class="s-cta-s">${esc(s.ctaSub)}</div>` : ''}</div>
@@ -60,7 +60,7 @@ window.PosterKit = function (A) {
     commonChecks(state, info, t, { contact = true } = {}) {
       const out = [];
       if (info.fit < 0.85) out.push(['warn', t('cSmall')]);
-      if (contact && !state.phone.trim() && !state.email.trim() && !state.web.trim()) out.push(['err', t('cNoContact')]);
+      if (contact && !(state.phone || '').trim() && !(state.email || '').trim() && !(state.web || '').trim() && !(state.address || '').trim()) out.push(['err', t('cNoContact')]);
       return out;
     },
   };

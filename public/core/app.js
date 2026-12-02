@@ -75,13 +75,15 @@
     },
   };
   A.kit = window.PosterKit(A);
-  const EMPTY = (pl) => TYPE.empty(A, pl);
+  const LANGS = Object.keys(PRESETS);                          // talen waarin deze klant vaste posterteksten heeft
+  const EMPTY = (pl) => TYPE.empty(A, LANGS.includes(pl) ? pl : LANGS.includes('nl') ? 'nl' : LANGS[0]);
   const SAMPLE = () => TYPE.sample(A);
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     state = saved ? { ...EMPTY(), ...saved, labels: { ...EMPTY().labels, ...(saved.labels || {}) } } : SAMPLE();
   } catch { state = SAMPLE(); }
   if (!FORMATS.includes(state.format)) state.format = FORMATS[0];
+  if (!LANGS.includes(state.posterLang)) state.posterLang = EMPTY().posterLang;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { try { localStorage.setItem(KEY, JSON.stringify({ ...state, photo: null })); } catch {} } };
 
   /* ---------- opmaak van de pagina ---------- */
@@ -95,6 +97,10 @@
   }
   $('#fmtSeg').innerHTML = FORMATS.map((f) => `<button data-fmt="${f}" type="button" data-i18n="fmt${f[0].toUpperCase() + f.slice(1)}"></button>`).join('');
   $('#importCard').hidden = !TYPE.importer;
+  // taalkeuze van de posterteksten: alleen talen waarvoor de klant presets heeft; verborgen bij één taal
+  const LANG_NAMES = { nl: 'Nederlands', pl: 'Polski' };
+  $('#plSeg').innerHTML = LANGS.map((l) => `<button type="button" data-plang="${l}">${LANG_NAMES[l] || l}</button>`).join('');
+  $('.postlang').hidden = LANGS.length < 2;
 
   // formulier uit de veldenlijst van het type
   function buildForm() {
