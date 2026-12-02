@@ -105,7 +105,7 @@ Types.register('vacature', {
           ${s.employer.trim() ? `<div class="p-employer">${esc(hy(s.employer))}</div>` : ''}
           ${s.highlight.trim() ? `<div class="p-badge">${esc(s.highlight)}</div>` : ''}`;
     const sh = BRAND.shapes;
-    const blob = `<div class="p-blob"><img src="${BRAND.url(sh.blob.src)}" width="${sh.blob.width}" height="${sh.blob.height}" alt=""></div><img class="p-logo" src="${BRAND.url(BRAND.logo)}" alt="${esc(BRAND.name)}">`;
+    const blob = `<div class="p-blob"><img src="${BRAND.shapeUrl('blob')}" width="${sh.blob.width}" height="${sh.blob.height}" alt=""></div><img class="p-logo" src="${BRAND.url(BRAND.logo)}" alt="${esc(BRAND.name)}">`;
     const foot = `<footer class="p-foot">
         <div class="p-cta"><div class="p-cta-t">${esc(s.cta)}</div>${s.ctaSub.trim() ? `<div class="p-cta-s">${esc(s.ctaSub)}</div>` : ''}</div>
         <div class="p-contact">${contact.map(([k, v]) => `<div>${svg(k)}<span>${esc(v)}</span></div>`).join('')}</div>
@@ -132,8 +132,8 @@ Types.register('vacature', {
         <div class="p-bgtop"${hasPhoto ? ` style="background-image:url('${s.photo}')"` : ''}></div>
         <div class="p-top">${blob}${facts.length ? `<div class="p-facts">${factHtml}</div>` : ''}</div>
         <div class="p-main">
-          <img class="p-wave" src="${BRAND.url(sh.wave.src)}" width="${sh.wave.width}" height="${sh.wave.height}" alt="">
-          <img class="p-union" src="${BRAND.url(sh.union.src)}" width="${sh.union.width}" height="${sh.union.height}" alt="">
+          <img class="p-wave" src="${BRAND.shapeUrl('wave')}" width="${sh.wave.width}" height="${sh.wave.height}" alt="">
+          <img class="p-union" src="${BRAND.shapeUrl('union')}" width="${sh.union.width}" height="${sh.union.height}" alt="">
           <div class="p-content">${titleHtml}${cols}${sec('offer', 'p-offer')}</div>
         </div>
         ${foot}`;

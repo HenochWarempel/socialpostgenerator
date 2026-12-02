@@ -1,0 +1,45 @@
+name: Deploy naar GitHub Pages
+
+# Bouwt de generator voor deze klant: de kern komt uit de socialpostgenerator-repo, de huisstijl uit deze repo.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:           # handmatig: Actions > Deploy > Run workflow (haalt dan de nieuwste kern op)
+  schedule:
+    - cron: '23 4 * * 1'       # elke maandag, zodat verbeteringen aan de kern vanzelf doorkomen
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  CORE_REPO: HenochWarempel/socialpostgenerator
+  CORE_REF: main               # zet op een tag (bijv. v1) om deze klant op een vaste versie van de kern te houden
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: klant
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.CORE_REPO }}
+          ref: ${{ env.CORE_REF }}
+          path: core
+      - run: core/tools/build-client.sh klant dist
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

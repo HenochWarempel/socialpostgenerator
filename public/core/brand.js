@@ -1,8 +1,8 @@
 /* Laadt de klantconfig (clients/<klant>/brand.json) en maakt het thema.
-   Klant kiezen: ?klant=<naam>  (zonder parameter: DEFAULT_CLIENT).
+   Klant kiezen: ?klant=<naam>; zonder parameter de klant uit clients/index.json ({"default":"<naam>"}),
+   anders 'demo'. In een klant-deployment (zie client-template/) schrijft de build dat bestand.
    Alles wat klantspecifiek is staat in brand.json + de map van de klant; deze loader is algemeen. */
 (function () {
-  const DEFAULT_CLIENT = 'jenson';
   const RANGES = {
     latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212',
     'latin-ext': 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF',
@@ -15,7 +15,11 @@
   }
 
   async function load() {
-    const raw = new URLSearchParams(location.search).get('klant') || DEFAULT_CLIENT;
+    let raw = new URLSearchParams(location.search).get('klant');
+    if (!raw) {
+      try { raw = (await (await fetch('clients/index.json', { cache: 'no-cache' })).json()).default; } catch {}
+    }
+    raw = raw || 'demo';
     const id = /^[a-z0-9_-]+$/i.test(raw) ? raw.toLowerCase() : '';
     if (!id) throw new Error('Ongeldige klantnaam.');
     const base = `clients/${id}/`;
@@ -24,6 +28,16 @@
     const brand = await res.json();
     brand.base = base;
     brand.url = (p) => base + p;
+
+    // vormen (SVG) kunnen worden herkleurd naar de huisstijl: shapes.<naam>.recolor = { "#B0DAE7": "tint" }
+    const shapeSrc = {};
+    await Promise.all(Object.entries(brand.shapes || {}).map(async ([name, sh]) => {
+      if (!sh.recolor) { shapeSrc[name] = base + sh.src; return; }
+      let svg = await (await fetch(base + sh.src)).text();
+      for (const [from, token] of Object.entries(sh.recolor)) svg = svg.replace(new RegExp(from, 'gi'), brand.colors[token] || token);
+      shapeSrc[name] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }));
+    brand.shapeUrl = (name) => shapeSrc[name];
 
     const font = brand.fonts.body;
     const faces = [];
