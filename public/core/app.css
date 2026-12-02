@@ -93,3 +93,8 @@ label.typesel{display:inline-flex;align-items:center;gap:8px;font-size:14px;marg
 /* carrousel */
 .slide-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0}
 .slide-bar .seg button{min-width:36px}
+
+/* voorbeeld in de beheerpagina: alleen het voorbeeld zelf */
+body.poster-only .topbar,body.poster-only .site-foot,body.poster-only .panel.form,body.poster-only .downloads,body.poster-only .checks,body.poster-only #exportMsg,
+body.poster-only .slide-bar,body.poster-only .move-bar{display:none!important}
+body.poster-only .layout{display:block;padding:12px}body.poster-only .sticky{position:static}body.poster-only .card{border:0;padding:0;margin:0}
