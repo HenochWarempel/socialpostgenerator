@@ -18,7 +18,7 @@ Social-afbeeldingengenerator voor diverse kleine ondernemingen (klanten van Ware
 - Header: kerngegevens als witte pillen rechtsonder in de blauwe header, buiten de witte uitsnede met logo; de header groeit mee (`--hh`) als de pillen meer ruimte nodig hebben.
 - Formaten: 1:1 1080x1080, 4:5 1080x1350, liggend 1200x628 (andere layout: grid met paneel links, vlak rechts). Voeg per type formaten toe zoals story 1080x1920.
 - Voor layoutwijzigingen: altijd testen met extreem lange en extreem korte inhoud.
-- Lettertypes lokaal in `public/fonts` (geen externe requests, anders mist export het font).
+- Lettertypes lokaal per klant in `public/clients/<klant>/fonts` (geen externe requests, anders mist export het font).
 
 ## Bekende valkuilen
 - Bestandskiezer: een eigen klik-handler op de dropzone blokkeerde de `<input type=file>`; knop niet laten afhandelen door de dropzone-click.
