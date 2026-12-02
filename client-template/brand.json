@@ -115,6 +115,66 @@
           "terms": "Do wyczerpania zapasów. Nie łączy się z innymi promocjami."
         }
       }
+    },
+    "evenement": {
+      "presets": {
+        "nl": {
+          "labels": {
+            "kicker": "Evenement",
+            "qr": "Aanmelden"
+          },
+          "cta": "Meld je aan!",
+          "ctaSub": "",
+          "terms": ""
+        },
+        "pl": {
+          "labels": {
+            "kicker": "Wydarzenie",
+            "qr": "Zapisy"
+          },
+          "cta": "Zapisz się!",
+          "ctaSub": "",
+          "terms": ""
+        }
+      }
+    },
+    "product": {
+      "presets": {
+        "nl": {
+          "labels": {
+            "kicker": "Nieuw",
+            "qr": "Bekijk online"
+          },
+          "cta": "Bestel nu!",
+          "ctaSub": "",
+          "terms": ""
+        },
+        "pl": {
+          "labels": {
+            "kicker": "Nowość",
+            "qr": "Zobacz online"
+          },
+          "cta": "Zamów teraz!",
+          "ctaSub": "",
+          "terms": ""
+        }
+      }
+    },
+    "quote": {
+      "presets": {
+        "nl": {
+          "labels": {
+            "kicker": "Klantervaring"
+          },
+          "foot": "www.example.com"
+        },
+        "pl": {
+          "labels": {
+            "kicker": "Opinia klienta"
+          },
+          "foot": "www.example.com"
+        }
+      }
     }
   }
 }

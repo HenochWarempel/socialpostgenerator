@@ -1,0 +1,80 @@
+/* ===== Gedeelde posteronderdelen voor de typen aanbieding, evenement, product, quote =====
+   (het type vacature heeft zijn eigen, oudere css en gebruikt dit niet)
+   Kleuren en lettertype komen uit de klantconfig als --primary, --tint, --ink, --font (inline op .poster).
+   Alle maten via calc(Npx*var(--s)); een formaat hoeft alleen breedte en hoogte te zetten. */
+
+.poster{
+  --f:1; --b:1; --s:calc(var(--b) * var(--f)); --k:1;
+  position:relative; box-sizing:border-box; overflow:hidden; background:var(--tint); color:var(--ink);
+  font-family:var(--font,system-ui,sans-serif); font-weight:400; line-height:1.3;
+  display:flex; flex-direction:column;
+}
+.poster *{box-sizing:border-box;margin:0;padding:0}
+.poster img{display:block;max-width:none}
+.poster.fmt-square{width:1080px;height:1080px}
+.poster.fmt-portrait{width:1080px;height:1350px}
+.poster.fmt-story{width:1080px;height:1920px}
+.poster>*{flex-shrink:0}
+
+/* logo-uitsnede linksboven */
+.p-blob{position:absolute;left:0;top:0;width:calc(572px*var(--k))}
+.p-blob img{width:100%;height:auto}
+.p-logo{position:absolute;left:calc(173px*var(--k));top:calc(36px*var(--k));width:calc(227px*var(--k));height:auto}
+
+/* --- kop: huisstijlkleur met logo-uitsnede, label, titel en ondertitel --- */
+.s-top{position:relative;flex:none;background:var(--primary);color:#fff;border-radius:0 0 calc(48px*var(--s)) calc(48px*var(--s));
+  padding:calc(167px*var(--k) + 18px*var(--s)) calc(56px*var(--s)) calc(36px*var(--s));z-index:1}
+.s-kicker{position:absolute;right:calc(56px*var(--s));top:calc(56px*var(--s));background:#fff;color:var(--primary);font-weight:700;font-size:calc(26px*var(--s));
+  letter-spacing:.1em;text-transform:uppercase;padding:calc(10px*var(--s)) calc(28px*var(--s));border-radius:999px}
+.s-title{font-weight:700;line-height:1.12;font-size:calc(var(--ts,76px)*var(--s)*var(--tk,1));letter-spacing:-.01em;text-wrap:balance;overflow-wrap:normal;word-break:normal;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.s-sub{margin-top:calc(12px*var(--s));font-size:calc(30px*var(--s));line-height:1.3;text-wrap:pretty;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* --- inhoud --- */
+.s-body{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:calc(22px*var(--s));padding:calc(28px*var(--s)) calc(56px*var(--s)) calc(24px*var(--s))}
+.s-body>*{flex-shrink:0}
+.s-hero{position:relative;flex:1 1 0;min-height:calc(230px*var(--s));border-radius:calc(30px*var(--s));background:var(--primary) center/cover no-repeat;overflow:hidden;
+  display:grid;place-items:center}
+.poster:not(.has-photo) .s-hero::after{content:"";position:absolute;left:calc(-90px*var(--s));bottom:calc(-70px*var(--s));width:calc(300px*var(--s));height:calc(300px*var(--s));
+  border-radius:50%;border:calc(40px*var(--s)) solid rgba(255,255,255,.14)}
+
+.s-list{list-style:none;display:flex;flex-direction:column;gap:calc(10px*var(--s))}
+.s-list li{position:relative;padding-left:calc(42px*var(--s));font-size:calc(27px*var(--s));line-height:1.3;text-wrap:pretty;overflow-wrap:anywhere;hyphens:manual}
+.s-list li::before{content:"";position:absolute;left:0;top:calc(3px*var(--s));width:calc(28px*var(--s));height:calc(28px*var(--s));border-radius:50%;background:var(--primary) var(--check-w) center/68% no-repeat}
+.clamp .s-list li{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* --- prijs en voordeel-cirkel op de hero --- */
+.s-deal{position:absolute;top:calc(22px*var(--s));right:calc(22px*var(--s));width:calc(160px*var(--s));height:calc(160px*var(--s));border-radius:50%;background:var(--ink);color:#fff;
+  display:grid;place-items:center;text-align:center;transform:rotate(-8deg);z-index:2}
+.s-deal span{font-weight:800;font-size:calc(var(--ds,46px)*var(--s));line-height:1.05;padding:0 calc(14px*var(--s));text-wrap:balance}
+.s-price{position:absolute;left:calc(22px*var(--s));bottom:calc(22px*var(--s));background:#fff;color:var(--ink);border-radius:calc(24px*var(--s));padding:calc(14px*var(--s)) calc(28px*var(--s));z-index:2}
+.s-was{font-size:calc(24px*var(--s));font-weight:600;opacity:.75}
+.s-was s{text-decoration-thickness:calc(3px*var(--s))}
+.s-now{font-weight:800;font-size:calc(84px*var(--s));line-height:1.05;color:var(--primary);letter-spacing:-.01em}
+.s-note{font-size:calc(22px*var(--s));font-weight:600;margin-top:calc(2px*var(--s))}
+.poster:not(.has-photo) .s-price{position:relative;left:auto;bottom:auto;background:none;color:#fff;text-align:center;padding:0}
+.poster:not(.has-photo) .s-now{color:#fff;font-size:calc(120px*var(--s))}
+.s-hero.contain{background-size:contain;background-color:#fff}
+
+/* donkere pil met icoon (geldigheid, datum, ...) */
+.s-pill{align-self:flex-start;display:flex;align-items:center;gap:calc(12px*var(--s));background:var(--ink);color:#fff;border-radius:999px;
+  padding:calc(8px*var(--s)) calc(26px*var(--s)) calc(8px*var(--s)) calc(16px*var(--s));font-weight:600;font-size:calc(26px*var(--s))}
+.s-pill svg{width:calc(30px*var(--s));height:calc(30px*var(--s));flex:none;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* --- voet: oproep, contactpillen, QR, voorwaarden --- */
+.s-foot{flex:none;background:var(--primary);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:calc(14px*var(--s)) calc(32px*var(--s));padding:calc(20px*var(--s)) calc(56px*var(--s)) calc(18px*var(--s))}
+.s-cta{flex:1;min-width:0}
+.s-cta-t{font-size:calc(38px*var(--s));font-weight:700;line-height:1.1}
+.s-cta-s{margin-top:calc(4px*var(--s));font-size:calc(22px*var(--s));opacity:.92}
+.s-contact{display:flex;flex-direction:column;gap:calc(7px*var(--s))}
+.s-contact div{display:flex;align-items:center;gap:calc(10px*var(--s));background:#fff;color:var(--ink);border-radius:999px;padding:calc(4px*var(--s)) calc(18px*var(--s)) calc(4px*var(--s)) calc(8px*var(--s));font-size:calc(19px*var(--s));font-weight:600}
+.s-contact svg{width:calc(22px*var(--s));height:calc(22px*var(--s));flex:none;fill:none;stroke:var(--primary);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.s-qr{flex:none;background:#fff;border-radius:calc(16px*var(--s));padding:calc(9px*var(--s));text-align:center;color:var(--ink)}
+.s-qr svg{display:block;width:calc(96px*var(--s));height:calc(96px*var(--s))}
+.s-qr small{display:block;margin-top:calc(4px*var(--s));font-size:calc(12px*var(--s));font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.s-terms{flex-basis:100%;font-size:calc(16px*var(--s));line-height:1.3;opacity:.85;text-wrap:pretty}
+
+/* woordafbreking: Nederlands via zachte koppeltekens (hyphen.js), Pools via de browser */
+.poster{hyphens:manual;-webkit-hyphens:manual}
+.poster:lang(pl) .s-title,.poster:lang(pl) .s-sub,.poster:lang(pl) .s-list li{hyphens:auto;-webkit-hyphens:auto}
