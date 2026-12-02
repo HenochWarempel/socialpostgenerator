@@ -1,0 +1,32 @@
+/* Beheerpagina huisstijl */
+.admin{display:grid;grid-template-columns:minmax(420px,580px) 1fr;gap:24px;padding:24px 28px;align-items:start;max-width:1800px;margin:0 auto}
+@media (max-width:1100px){.admin{grid-template-columns:1fr}}
+.adm-form details.sec{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 18px;margin-bottom:14px}
+.adm-form details.sec>summary{font-size:17px;font-weight:700;padding:12px 0;color:var(--olive)}
+.adm-form details.sec[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.adm-form h4{margin:16px 0 4px;font-size:14px;color:var(--olive)}
+.adm-form label.check{display:flex;align-items:center;gap:8px;font-weight:600}
+.adm-form label.check input{width:auto;margin:0}
+.adm-form .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.adm-form .row4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.adm-form input[type=color]{padding:2px;height:40px;cursor:pointer}
+.adm-form input[type=file]{padding:6px;background:#fff}
+.palrow{display:grid;grid-template-columns:1fr 70px auto;gap:10px;align-items:end;margin-top:6px}
+.palrow input[type=color]{margin-top:4px}
+.typerow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 0;border-top:1px solid var(--line)}
+.typerow:first-of-type{border-top:0}
+.typerow .grow{flex:1;min-width:140px}
+.typerow select{width:auto;margin:0;padding:5px 8px}
+.logo-prev{display:flex;align-items:center;gap:14px;padding:10px;border:1px dashed #b5ccd5;border-radius:10px;background:repeating-conic-gradient(#f4f7f8 0 25%,#fff 0 50%) 0 0/16px 16px}
+.logo-prev img{max-height:90px;max-width:220px}
+.adm-form .status{margin-top:10px;font-size:14px;white-space:pre-line}
+.adm-form .status .ok{color:#1b7a3d}.adm-form .status .err{color:#b3261e}
+#frame{width:100%;height:calc(100vh - 230px);min-height:520px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.adm-form textarea.json{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:260px}
+/* de kolom met het voorbeeld loopt over de hele hoogte, zodat de kaart erin kan blijven plakken */
+.adm-prev{align-self:stretch}
+.adm-prev .sticky{top:78px}
+.palrow{grid-template-columns:56px 1fr auto;align-items:center}
+.palrow input{margin-top:0}
+.adm-form .row3 label,.adm-form .row4 label{display:flex;flex-direction:column;gap:4px}
+.adm-form input[type=color]{width:100%}

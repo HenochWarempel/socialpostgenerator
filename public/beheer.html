@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beheer huisstijl</title>
+<link rel="stylesheet" href="core/app.css">
+<link rel="stylesheet" href="core/beheer.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span id="bTitle">Beheer huisstijl</span></div>
+    <div class="top-actions"><a class="btn ghost" href="index.html">Naar de generator</a></div>
+  </header>
+
+  <main class="admin">
+    <section class="adm-form" id="admForm">
+      <div class="notice" id="resume" hidden></div>
+      <div id="sections"></div>
+    </section>
+
+    <section class="adm-prev">
+      <div class="card sticky">
+        <div class="preview-bar">
+          <label class="typesel"><span>Type</span> <select id="pType"></select></label>
+          <span class="hint small">Voorbeeld met de instellingen links. Nog niet opgeslagen.</span>
+        </div>
+        <iframe id="frame" title="Voorbeeld van de posts"></iframe>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="core/zip.js"></script>
+<script src="core/beheer.js"></script>
+</body>
+</html>

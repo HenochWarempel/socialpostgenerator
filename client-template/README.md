@@ -16,3 +16,8 @@ Foutmeldingen over de config staan in het logboek van die run.
 
 ## Eenmalig instellen
 Settings > Pages > Source: **GitHub Actions**.
+
+## Beheerpagina
+De huisstijl kun je ook met een formulier en live voorbeeld aanpassen op `<adres van de site>/beheer.html`:
+kleuren, palet, lettertypen, logo, contactgegevens, afbeeldingstypen en vaste teksten. Opslaan kan als ZIP (zelf uploaden) of
+rechtstreeks in GitHub met een persoonlijk toegangstoken (recht: Contents, schrijven).
