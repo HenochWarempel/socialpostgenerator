@@ -3,7 +3,7 @@ Types.register('product', {
   names: { nl: 'Product', pl: 'Produkt' },
   title: { nl: 'Productpost-generator', pl: 'Generator postów produktowych' },
   storage: 'product',
-  css: ['../../core/poster-base.css'],
+  css: ['../../core/poster-base.css', '../../core/poster-card.css'],
   deps: [],
 
   formats: ['square', 'portrait', 'story'],
@@ -16,7 +16,7 @@ Types.register('product', {
   liSelector: '.s-list li',
   variants: () => [undefined],
 
-  form: [
+  form: (A) => [
     { legend: 'lgPMain', items: [
       { k: 'title', label: 'fName', ph: 'Ambachtelijke notenbrood' },
       { k: 'subtitle', label: 'fTagline', ph: 'Elke ochtend vers gebakken' },
@@ -34,6 +34,7 @@ Types.register('product', {
       { k: 'applyUrl', label: 'fUrl', input: 'url', ph: 'https://…' },
     ] },
     { legend: 'lgATerms', items: [{ k: 'terms', kind: 'textarea', rows: 2 }] },
+    ...(A.layout === 'kaart' ? [PosterKit.look({ align: true, divider: true })] : []),
     { legend: 'lgPhoto', items: [{ kind: 'photo' }] },
   ],
   labelsSummary: 'advSum',
@@ -46,6 +47,7 @@ Types.register('product', {
     return {
       format: 'square', posterLang: pl, title: '', subtitle: '', priceNew: '', priceNote: '', badge: '', points: '', applyUrl: '', photo: null,
       phone: '', email: '', web: '', address: '', ...A.BRAND.contact, cta: P.cta, ctaSub: P.ctaSub, terms: P.terms, labels: { ...P.labels },
+      ...(A.layout === 'kaart' ? { bg: A.BRAND.palette[0].color, font: 'sans', align: 'left', divider: 'yes', logoPos: 'right' } : {}),
     };
   },
   sample(A) {
@@ -57,7 +59,25 @@ Types.register('product', {
     };
   },
 
+  renderCard(A, cut) {
+    const { lines, poster } = A, K = A.kit;
+    const s = A.state, L = s.labels, lim = this.limits[s.format];
+    const lists = { points: lines(s.points) };
+    const shown = { points: Math.max(0, Math.min(lim, lists.points.length) - (cut.points || 0)) };
+    const hasPrice = !!s.priceNew.trim();
+    K.cardSetup(`art photo-contain${s.photo ? ' has-photo' : ''}`);
+    poster.style.setProperty('--ts', K.titleSize(s.title.length) + 'px');
+    poster.innerHTML = `${K.article({
+      kicker: L.kicker, title: s.title || 'Productnaam', subtitle: s.subtitle, photo: s.photo,
+      figure: K.price({ now: s.priceNew, note: s.priceNote, stamp: s.badge }),
+      list: K.list(lists.points.slice(0, shown.points)), terms: s.terms,
+    })}${K.logoImg()}${K.contactBlock()}`;
+    const fit = K.fitArticle();
+    return { lists, lim, shown, clamp: false, fit, hasPhoto: !!s.photo, hasPrice };
+  },
+
   renderPass(A, cut, variant, clamp) {
+    if (A.layout === 'kaart') return this.renderCard(A, cut);
     const { esc, lines, poster } = A, K = A.kit;
     const s = A.state, L = s.labels, lim = this.limits[s.format];
     const lists = { points: lines(s.points) };
@@ -70,7 +90,7 @@ Types.register('product', {
       <div class="s-body">
         <div class="s-hero${hasPhoto ? ' contain' : ''}"${hasPhoto ? ` style="background-image:url('${s.photo}')"` : ''}>
           ${K.deal(s.badge)}
-          ${hasPrice ? `<div class="s-price">
+          ${hasPrice ? `<div class="s-price" data-move="price">
             <div class="s-now">${esc(s.priceNew)}</div>
             ${s.priceNote.trim() ? `<div class="s-note">${esc(s.priceNote)}</div>` : ''}
           </div>` : ''}

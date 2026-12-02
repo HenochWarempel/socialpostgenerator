@@ -52,7 +52,7 @@ Types.register('openingstijden', {
     K.cardSetup('');
     poster.style.setProperty('--cs', (n <= 4 ? 52 : n <= 6 ? 46 : n <= 8 ? 40 : 34) + 'px');
     poster.innerHTML = `
-      <div class="c-card">
+      <div class="c-card" data-move="card">
         ${s.heading.trim() ? `<div class="c-head">${esc(s.heading)}</div>` : ''}
         ${s.heading.trim() && n && s.divider === 'yes' ? '<div class="c-div"></div>' : ''}
         <div class="c-rows">${html || '<div class="c-row full"><span>dag: tijd</span></div>'}</div>

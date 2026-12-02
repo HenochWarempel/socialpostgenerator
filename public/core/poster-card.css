@@ -15,7 +15,8 @@
 .c-div::before,.c-div::after{content:"";position:absolute;top:50%;width:calc(28px*var(--s));height:calc(28px*var(--s));border-radius:50%;background:var(--ink);transform:translateY(-50%)}
 .c-div::before{left:calc(-6px*var(--s))}.c-div::after{right:calc(-6px*var(--s))}
 /* logo en foto onderaan */
-.c-logo{position:absolute;bottom:calc(56px*var(--s));height:calc(300px*var(--s));width:auto;z-index:2}
+.c-logo{position:absolute;bottom:calc(56px*var(--s));height:calc(300px*var(--s));width:auto;max-width:calc(420px*var(--s));object-fit:contain;object-position:right bottom;z-index:2}
+.logo-left .c-logo{object-position:left bottom}
 .logo-right .c-logo{right:calc(70px*var(--s))}.logo-left .c-logo{left:calc(70px*var(--s))}
 .c-photo{position:absolute;bottom:calc(56px*var(--s));left:calc(88px*var(--s));width:calc(560px*var(--s));height:calc(400px*var(--s));background:var(--tint) center/cover no-repeat}
 .logo-left .c-photo{left:auto;right:calc(88px*var(--s))}
@@ -40,3 +41,51 @@
 .frame-kader .c-logo,.frame-rand .c-logo{bottom:calc(100px*var(--s));height:calc(240px*var(--s))}
 .frame-kader.logo-right .c-logo,.frame-rand.logo-right .c-logo{right:calc(110px*var(--s))}
 .frame-kader.logo-left .c-logo,.frame-rand.logo-left .c-logo{left:calc(110px*var(--s))}
+
+/* ===== Artikel-kaart (aanbieding, product, evenement in de kaart-opmaak) =====
+   Vaste marges, label in kleine kapitalen, titel in het kopletterype, scheidslijn, kern (prijs/datum), feiten.
+   Contactgegevens staan onderaan op het vlak, tegenover het logo, in een kleur die op het vlak leesbaar is. */
+.c-art{margin:calc(48px*var(--s)) calc(56px*var(--s)) 0;padding:calc(46px*var(--s)) calc(52px*var(--s)) calc(44px*var(--s));gap:calc(20px*var(--s));
+  align-items:flex-start;text-align:left;overflow:visible}
+.art .c-logo{height:calc(180px*var(--s));max-width:calc(300px*var(--s));bottom:calc(48px*var(--s))}
+.art.logo-right .c-logo{right:calc(56px*var(--s))}.art.logo-left .c-logo{left:calc(56px*var(--s))}
+/* vierkant met foto: tekst links, foto als hoog paneel rechts */
+.fmt-square.has-photo .c-art{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:calc(40px*var(--s));row-gap:calc(20px*var(--s));align-items:start;justify-items:stretch}
+.fmt-square.has-photo .c-art>*{grid-column:1}
+.fmt-square.has-photo .c-art>.c-hero{grid-column:2;grid-row:1 / span 8;height:auto;align-self:stretch;min-height:calc(300px*var(--s))}
+.a-center .c-art{align-items:center;text-align:center}
+.c-art>*{align-self:stretch;min-width:0}
+.c-hero{height:calc(250px*var(--b)*min(var(--f),1));border-radius:calc(22px*var(--s));background:var(--tint) center/cover no-repeat}
+.fmt-portrait .c-hero{height:calc(290px*var(--b)*min(var(--f),1))}.fmt-story .c-hero{height:calc(470px*var(--b)*min(var(--f),1))}
+.c-kicker{font-size:calc(22px*var(--s));font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--primary)}
+.c-atitle{font-family:var(--font-head,var(--font));font-weight:700;line-height:var(--hlh,1.12);padding-bottom:calc(var(--hpad,0)*1em);letter-spacing:-.01em;text-wrap:balance;overflow-wrap:normal;
+  font-size:calc(var(--ts,76px)*var(--s)*var(--tk,1)*var(--hs,1)*.92)}
+.c-asub{margin-top:calc(8px*var(--s));font-size:calc(28px*var(--s));line-height:1.3;opacity:.8;text-wrap:pretty}
+.c-art .c-div{margin:calc(2px*var(--s)) calc(-4px*var(--s))}
+.c-fig{display:flex;align-items:center;justify-content:space-between;gap:calc(28px*var(--s))}
+.a-center .c-fig{justify-content:center}
+.c-was{font-size:calc(26px*var(--s));font-weight:600;opacity:.7}
+.c-was s{text-decoration-thickness:calc(3px*var(--s))}
+.c-now{font-family:var(--font-accent,var(--font-head,var(--font)));font-weight:800;font-size:calc(96px*var(--s)*var(--as,var(--hs,1)));line-height:1.05;color:var(--primary);letter-spacing:-.01em}
+.c-note{font-size:calc(24px*var(--s));font-weight:600;margin-top:calc(2px*var(--s))}
+.c-stamp{flex:none;width:calc(150px*var(--s));height:calc(150px*var(--s));border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;text-align:center;transform:rotate(-8deg)}
+.c-stamp span{font-weight:800;font-size:calc(var(--ds,44px)*var(--s));line-height:1.05;padding:0 calc(12px*var(--s));text-wrap:balance}
+.c-date{font-family:var(--font-accent,var(--font-head,var(--font)));font-weight:800;font-size:calc(72px*var(--s)*var(--as,var(--hs,1)));line-height:1.05;color:var(--primary);text-wrap:balance}
+.c-time{font-size:calc(32px*var(--s));font-weight:600;margin-top:calc(4px*var(--s))}
+.c-art .s-list li{font-size:calc(28px*var(--s))}
+.c-meta{display:flex;flex-wrap:wrap;gap:calc(10px*var(--s)) calc(30px*var(--s))}
+.c-mi{display:flex;align-items:center;gap:calc(10px*var(--s));font-size:calc(26px*var(--s));font-weight:600}
+.c-mi svg{width:calc(28px*var(--s));height:calc(28px*var(--s));flex:none;fill:none;stroke:var(--primary);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.c-terms{font-size:calc(18px*var(--s));line-height:1.35;opacity:.65;text-wrap:pretty}
+.c-contact{position:absolute;bottom:calc(52px*var(--s));left:calc(56px*var(--s));display:flex;flex-direction:column;gap:calc(8px*var(--s));
+  font-size:calc(24px*var(--s));font-weight:600;color:var(--on-bg,var(--ink))}
+.c-contact div{display:flex;align-items:center;gap:calc(10px*var(--s))}
+.c-contact svg{width:calc(26px*var(--s));height:calc(26px*var(--s));flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.logo-left .c-contact{left:auto;right:calc(56px*var(--s));align-items:flex-end}.logo-left .c-contact div{flex-direction:row-reverse}
+.photo-contain .c-hero{background-size:contain;background-repeat:no-repeat;background-color:#fff;box-shadow:inset 0 0 0 calc(2px*var(--s)) rgba(0,0,0,.08)}
+.a-center .c-art .s-list{align-items:center}
+.a-center .c-art .s-list li{width:fit-content;max-width:100%;text-align:left}
+.a-center .c-art .c-meta{justify-content:center}
+/* .poster img{max-width:none} uit de basis wint van .c-logo; daarom hier met sterkere selectors */
+.poster .c-logo{max-width:calc(420px*var(--s))}
+.poster.art .c-logo{max-width:calc(300px*var(--s))}

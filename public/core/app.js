@@ -61,6 +61,7 @@
   let state;
   const A = {
     $, $$, esc, lines, svg, t, BRAND, poster, presets: PRESETS,
+    layout: (BRAND.types[typeId] && BRAND.types[typeId].layout) || 'banner',
     get state() { return state; },
     qrSvg(url) {
       try {
@@ -69,11 +70,11 @@
       } catch { return ''; }
     },
     // schaalfactor --f zoeken: verkleinen zolang het niet past, anders vergroten tot max. 1,22
-    fitLoop(el, over, afterSet) {
+    fitLoop(el, over, afterSet, max = 1.22) {
       const set = (f) => { el.style.setProperty('--f', f.toFixed(3)); if (afterSet) afterSet(); };
       let f = 1; set(f);
       if (over()) { while (over() && f > 0.5) { f -= 0.02; set(f); } }
-      else { while (f < 1.22) { set(f + 0.02); if (over()) { set(f); break; } f += 0.02; } }
+      else { while (f < max) { set(f + 0.02); if (over()) { set(f); break; } f += 0.02; } }
       return f;
     },
   };
@@ -122,7 +123,8 @@
     const item = (it) => (it.grid ? `<div class="grid2">${it.grid.map(field).join('')}</div>` : field(it));
     const labels = TYPE.labelFields && TYPE.labelFields.length
       ? `<details class="advanced" open><summary data-i18n="${TYPE.labelsSummary}"></summary><div class="grid2">${TYPE.labelFields.map(([k, key]) => `<label><span data-i18n="${key}"></span> <input data-l="${k}" type="text"></label>`).join('')}</div></details>` : '';
-    $('#formFields').innerHTML = TYPE.form.map((fs) => `<fieldset><legend data-i18n-html="${fs.legend}"></legend>${fs.items.map(item).join('')}</fieldset>`).join('') + labels;
+    const FORM = typeof TYPE.form === 'function' ? TYPE.form(A) : TYPE.form;
+    $('#formFields').innerHTML = FORM.map((fs) => `<fieldset><legend data-i18n-html="${fs.legend}"></legend>${fs.items.map(item).join('')}</fieldset>`).join('') + labels;
   }
   buildForm();
 
@@ -166,6 +168,7 @@
       }
     }
     const info = TYPE.renderPass(A, best.cut, best.variant, best.clamp);
+    applyOffsets();
     layoutStage();
     runChecks(info);
   }
@@ -182,6 +185,46 @@
     stage.style.height = ph * sc + 'px';
   }
   addEventListener('resize', layoutStage);
+
+  /* ---------- tekstblokken verplaatsen ----------
+     Elementen met data-move="<naam>" kunnen in het voorbeeld worden versleept. De verschuiving staat per formaat in
+     state.offsets["<formaat>|<naam>"] = {x, y} (poster-px) en wordt als CSS `translate` op het element gezet, zodat ze
+     mee-exporteert en niet botst met een eigen `transform` van het element. */
+  const offKey = (name) => `${state.format}|${name}`;
+  function applyOffsets() {
+    const off = state.offsets || {};
+    $$('[data-move]', poster).forEach((el) => { const o = off[offKey(el.dataset.move)]; el.style.translate = o ? `${o.x}px ${o.y}px` : ''; });
+    $('#btnMoveReset').hidden = !Object.keys(off).some((k) => k.startsWith(state.format + '|'));
+  }
+  let moving = false;
+  function setMoving(on) {
+    moving = on;
+    $('#stage').classList.toggle('moving', on);
+    $('#btnMove').classList.toggle('on', on);
+    $('#btnMove').dataset.i18n = on ? 'moveDone' : 'move'; $('#btnMove').textContent = t(on ? 'moveDone' : 'move');
+    $('#moveHint').hidden = !on;
+  }
+  let drag = null;
+  poster.addEventListener('pointerdown', (e) => {
+    if (!moving) return;
+    const el = e.target.closest('[data-move]'); if (!el) return;
+    e.preventDefault(); el.setPointerCapture(e.pointerId);
+    const key = offKey(el.dataset.move), o = (state.offsets || {})[key] || { x: 0, y: 0 };
+    drag = { el, key, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y, sc: $('#stageInner').getBoundingClientRect().width / poster.offsetWidth || 1 };
+  });
+  poster.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const x = Math.round(drag.ox + (e.clientX - drag.sx) / drag.sc), y = Math.round(drag.oy + (e.clientY - drag.sy) / drag.sc);
+    (state.offsets = state.offsets || {})[drag.key] = { x, y };
+    drag.el.style.translate = `${x}px ${y}px`;
+  });
+  const endDrag = () => { if (!drag) return; drag = null; $('#btnMoveReset').hidden = false; save(); };
+  poster.addEventListener('pointerup', endDrag); poster.addEventListener('pointercancel', endDrag);
+  $('#btnMove').addEventListener('click', () => setMoving(!moving));
+  $('#btnMoveReset').addEventListener('click', () => {
+    for (const k of Object.keys(state.offsets || {})) if (k.startsWith(state.format + '|')) delete state.offsets[k];
+    applyOffsets(); save();
+  });
 
   /* ---------- controle ---------- */
   function runChecks(info) {
@@ -345,9 +388,14 @@
 
   /* ---------- export ---------- */
   async function makePng() {
+    const wasMoving = moving;
+    if (wasMoving) { setMoving(false); await new Promise((r) => requestAnimationFrame(r)); }
+    try { return await makePngNow(); } finally { if (wasMoving) setMoving(true); }
+  }
+  async function makePngNow() {
     await document.fonts.ready;
     const [pw, ph] = SIZE[state.format];
-    const opts = { pixelRatio: Number($('#scale').value), width: pw, height: ph, fontEmbedCSS: await BRAND.embedFontCss(), style: { transform: 'none', left: '0', top: '0' }, backgroundColor: '#ffffff' };
+    const opts = { pixelRatio: Number($('#scale').value), width: pw, height: ph, fontEmbedCSS: await BRAND.embedFontCss(), style: { transform: 'none', left: '0', top: '0' }, backgroundColor: getComputedStyle(poster).backgroundColor || '#ffffff' };
     await htmlToImage.toPng(poster, opts);           // eerste ronde laadt afbeeldingen/lettertypen in
     return htmlToImage.toPng(poster, opts);
   }

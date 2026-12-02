@@ -4,7 +4,7 @@ Types.register('aanbieding', {
   names: { nl: 'Aanbieding', pl: 'Oferta' },
   title: { nl: 'Aanbieding-generator', pl: 'Generator ofert' },
   storage: 'aanbieding',
-  css: ['../../core/poster-base.css'],
+  css: ['../../core/poster-base.css', '../../core/poster-card.css'],
   deps: [],
 
   formats: ['square', 'portrait', 'story'],
@@ -17,7 +17,7 @@ Types.register('aanbieding', {
   liSelector: '.s-list li',
   variants: () => [undefined],
 
-  form: [
+  form: (A) => [
     { legend: 'lgAMain', items: [
       { k: 'title', label: 'fTitle', ph: 'Zomeractie: 30% korting' },
       { k: 'subtitle', label: 'fSubtitle', ph: 'Alleen deze maand' },
@@ -37,6 +37,7 @@ Types.register('aanbieding', {
       { k: 'applyUrl', label: 'fUrl', input: 'url', ph: 'https://…' },
     ] },
     { legend: 'lgATerms', items: [{ k: 'terms', kind: 'textarea', rows: 2 }] },
+    ...(A.layout === 'kaart' ? [PosterKit.look({ align: true, divider: true })] : []),
     { legend: 'lgPhoto', items: [{ kind: 'photo' }] },
   ],
   labelsSummary: 'advSum',
@@ -50,6 +51,7 @@ Types.register('aanbieding', {
       format: 'square', posterLang: pl, title: '', subtitle: '', priceNew: '', priceOld: '', priceNote: '', deal: '', validity: '',
       points: '', applyUrl: '', photo: null, phone: '', email: '', web: '', address: '', ...A.BRAND.contact,
       cta: P.cta, ctaSub: P.ctaSub, terms: P.terms, labels: { ...P.labels },
+      ...(A.layout === 'kaart' ? { bg: A.BRAND.palette[0].color, font: 'sans', align: 'left', divider: 'yes', logoPos: 'right' } : {}),
     };
   },
   sample(A) {
@@ -61,7 +63,26 @@ Types.register('aanbieding', {
     };
   },
 
+  // kaart-opmaak: gekleurd vlak, witte kaart met alles erin, logo en contact onderaan
+  renderCard(A, cut) {
+    const { lines, poster } = A, K = A.kit;
+    const s = A.state, L = s.labels, lim = this.limits[s.format];
+    const lists = { points: lines(s.points) };
+    const shown = { points: Math.max(0, Math.min(lim, lists.points.length) - (cut.points || 0)) };
+    const hasPrice = !!(s.priceNew.trim() || s.priceOld.trim());
+    K.cardSetup(`art${s.photo ? ' has-photo' : ''}`);
+    poster.style.setProperty('--ts', K.titleSize(s.title.length) + 'px');
+    poster.innerHTML = `${K.article({
+      kicker: L.kicker, title: s.title || 'Titel', subtitle: s.subtitle, photo: s.photo,
+      figure: K.price({ old: s.priceOld, oldLabel: L.was, now: s.priceNew, note: s.priceNote, stamp: s.deal }),
+      list: K.list(lists.points.slice(0, shown.points)), meta: K.meta([['calendar', s.validity]]), terms: s.terms,
+    })}${K.logoImg()}${K.contactBlock()}`;
+    const fit = K.fitArticle();
+    return { lists, lim, shown, clamp: false, fit, hasPrice, hasPhoto: !!s.photo };
+  },
+
   renderPass(A, cut, variant, clamp) {
+    if (A.layout === 'kaart') return this.renderCard(A, cut);
     const { esc, lines, poster } = A, K = A.kit;
     const s = A.state, L = s.labels, lim = this.limits[s.format];
     const lists = { points: lines(s.points) };
@@ -76,7 +97,7 @@ Types.register('aanbieding', {
       <div class="s-body">
         <div class="s-hero"${hasPhoto ? ` style="background-image:url('${s.photo}')"` : ''}>
           ${K.deal(s.deal)}
-          ${hasPrice ? `<div class="s-price">
+          ${hasPrice ? `<div class="s-price" data-move="price">
             ${s.priceOld.trim() ? `<div class="s-was">${L.was.trim() ? `${esc(L.was)} ` : ''}<s>${esc(s.priceOld)}</s></div>` : ''}
             ${s.priceNew.trim() ? `<div class="s-now">${esc(s.priceNew)}</div>` : ''}
             ${s.priceNote.trim() ? `<div class="s-note">${esc(s.priceNote)}</div>` : ''}

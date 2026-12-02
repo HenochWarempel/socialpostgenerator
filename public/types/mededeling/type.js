@@ -41,12 +41,12 @@ Types.register('mededeling', {
     K.cardSetup(s.photo ? 'has-photo' : '');
     poster.style.setProperty('--cs', size + 'px');
     poster.innerHTML = `
-      <div class="c-card">
+      <div class="c-card" data-move="card">
         ${title ? `<div class="c-title">${esc(title)}</div>` : ''}
         ${title && text && s.divider === 'yes' ? '<div class="c-div"></div>' : ''}
         <div class="c-text">${esc(text || 'Tekst van de mededeling')}</div>
       </div>
-      ${s.photo ? `<div class="c-photo" style="background-image:url('${s.photo}')"></div>` : ''}
+      ${s.photo ? `<div class="c-photo" data-move="photo" style="background-image:url('${s.photo}')"></div>` : ''}
       ${K.logoImg()}`;
     const fit = A.fitLoop(poster, K.cardOver(A.$('.c-card', poster)));
     return { lists: {}, shown: {}, fit, len: n };
