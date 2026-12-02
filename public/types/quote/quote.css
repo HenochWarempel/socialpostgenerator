@@ -5,7 +5,7 @@
 .q-body>*{flex-shrink:0}
 .q-kicker{font-size:calc(24px*var(--s));font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
 .q-mark{width:calc(120px*var(--s));height:auto;fill:var(--tint);opacity:.95}
-.q-text{font-size:calc(var(--qs,64px)*var(--s));font-weight:700;line-height:1.2;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:break-word}
+.q-text{font-family:var(--font-head,var(--font));font-size:calc(var(--qs,64px)*var(--s)*var(--hs,1));font-weight:700;line-height:var(--hlh,1.2);letter-spacing:-.01em;text-wrap:balance;overflow-wrap:break-word}
 .q-author{display:flex;align-items:center;gap:calc(24px*var(--s));margin-top:calc(10px*var(--s))}
 .q-photo{flex:none;width:calc(128px*var(--s));height:calc(128px*var(--s));border-radius:50%;background:var(--tint) center/cover no-repeat;border:calc(5px*var(--s)) solid #fff}
 .q-name{font-size:calc(36px*var(--s));font-weight:700;line-height:1.15}

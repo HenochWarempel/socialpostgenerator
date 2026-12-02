@@ -33,7 +33,7 @@ Types.register('aanbieding', {
     { legend: 'lgAApply', items: [
       { k: 'cta', label: 'fCta' },
       { k: 'ctaSub', label: 'fCtaSub' },
-      { grid: [{ k: 'phone', label: 'fPhone' }, { k: 'email', label: 'fEmail' }, { k: 'web', label: 'fWeb' }] },
+      { grid: [{ k: 'phone', label: 'fPhone' }, { k: 'email', label: 'fEmail' }, { k: 'web', label: 'fWeb' }, { k: 'address', label: 'fAddress' }] },
       { k: 'applyUrl', label: 'fUrl', input: 'url', ph: 'https://…' },
     ] },
     { legend: 'lgATerms', items: [{ k: 'terms', kind: 'textarea', rows: 2 }] },
@@ -48,7 +48,7 @@ Types.register('aanbieding', {
     const P = A.presets[pl];
     return {
       format: 'square', posterLang: pl, title: '', subtitle: '', priceNew: '', priceOld: '', priceNote: '', deal: '', validity: '',
-      points: '', applyUrl: '', photo: null, phone: '', email: '', web: '', ...A.BRAND.contact,
+      points: '', applyUrl: '', photo: null, phone: '', email: '', web: '', address: '', ...A.BRAND.contact,
       cta: P.cta, ctaSub: P.ctaSub, terms: P.terms, labels: { ...P.labels },
     };
   },
@@ -103,7 +103,7 @@ Types.register('aanbieding', {
     if (info.fit < 0.85) out.push(['warn', t('cSmall')]);
     if (!state.terms.trim()) out.push(['warn', t('cNoTerms')]);
     if (!info.hasPhoto) out.push(['warn', t('cNoPhoto')]);
-    if (!state.phone.trim() && !state.email.trim() && !state.web.trim()) out.push(['err', t('cNoContact')]);
+    if (!state.phone.trim() && !state.email.trim() && !state.web.trim() && !(state.address || '').trim()) out.push(['err', t('cNoContact')]);
     return out;
   },
 });

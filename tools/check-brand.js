@@ -9,12 +9,15 @@ const has = (p) => fs.existsSync(path.join(dir, p));
 if (!/^[a-z0-9_-]+$/.test(b.id || '')) err('"id" moet bestaan en alleen kleine letters, cijfers, - of _ bevatten.');
 if (!b.name) err('"name" ontbreekt.');
 for (const k of ['primary', 'tint', 'text']) if (!/^#[0-9a-f]{6}$/i.test((b.colors || {})[k] || '')) err(`"colors.${k}" moet een kleur zijn zoals #0089B2.`);
-const f = (b.fonts || {}).body;
-if (!f) err('"fonts.body" ontbreekt.');
-else for (const w of f.weights || []) for (const s of f.subsets || []) {
-  const p = path.join(f.dir || '', (f.file || '').replace('{subset}', s).replace('{weight}', w));
-  if (!has(p)) err(`Lettertypebestand ontbreekt: ${p}`);
+if (!(b.fonts || {}).body) err('"fonts.body" ontbreekt.');
+for (const [role, f] of Object.entries(b.fonts || {})) {
+  if (!f || !f.family || !f.file || !Array.isArray(f.weights) || !Array.isArray(f.subsets)) { err(`"fonts.${role}" mist family, file, weights of subsets.`); continue; }
+  for (const w of f.weightRange ? [f.weights[0]] : f.weights) for (const s of f.subsets) {
+    const p = path.join(f.dir || '', f.file.replace('{subset}', s).replace('{weight}', w));
+    if (!has(p)) err(`Lettertypebestand ontbreekt (fonts.${role}): ${p}`);
+  }
 }
+if (b.logoBox) for (const k of ['left', 'top', 'width', 'height']) if (typeof b.logoBox[k] !== 'number') err(`"logoBox.${k}" moet een getal zijn.`);
 if (!b.logo || !has(b.logo)) err(`Logo ontbreekt: ${b.logo}`);
 for (const n of ['blob', 'wave', 'union']) { const s = (b.shapes || {})[n]; if (!s || !has(s.src)) err(`Vorm ontbreekt: shapes.${n}`); }
 if (!Array.isArray(b.formats) || !b.formats.length) err('"formats" ontbreekt.');

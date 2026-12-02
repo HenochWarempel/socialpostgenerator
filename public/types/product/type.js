@@ -30,7 +30,7 @@ Types.register('product', {
     { legend: 'lgPApply', items: [
       { k: 'cta', label: 'fCta' },
       { k: 'ctaSub', label: 'fCtaSub' },
-      { grid: [{ k: 'phone', label: 'fPhone' }, { k: 'email', label: 'fEmail' }, { k: 'web', label: 'fWeb' }] },
+      { grid: [{ k: 'phone', label: 'fPhone' }, { k: 'email', label: 'fEmail' }, { k: 'web', label: 'fWeb' }, { k: 'address', label: 'fAddress' }] },
       { k: 'applyUrl', label: 'fUrl', input: 'url', ph: 'https://…' },
     ] },
     { legend: 'lgATerms', items: [{ k: 'terms', kind: 'textarea', rows: 2 }] },
@@ -45,7 +45,7 @@ Types.register('product', {
     const P = A.presets[pl];
     return {
       format: 'square', posterLang: pl, title: '', subtitle: '', priceNew: '', priceNote: '', badge: '', points: '', applyUrl: '', photo: null,
-      phone: '', email: '', web: '', ...A.BRAND.contact, cta: P.cta, ctaSub: P.ctaSub, terms: P.terms, labels: { ...P.labels },
+      phone: '', email: '', web: '', address: '', ...A.BRAND.contact, cta: P.cta, ctaSub: P.ctaSub, terms: P.terms, labels: { ...P.labels },
     };
   },
   sample(A) {

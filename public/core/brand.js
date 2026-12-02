@@ -39,15 +39,19 @@
     }));
     brand.shapeUrl = (name) => shapeSrc[name];
 
-    const font = brand.fonts.body;
+    // lettertypen: fonts.body (verplicht) en fonts.heading (optioneel, voor titels/prijzen; kan een scriptletter zijn).
+    // weightRange ("100 900") laat één bestand voor alle gewichten gelden, zodat de browser geen nep-vet maakt.
+    const font = brand.fonts.body, head = brand.fonts.heading;
     const faces = [];
-    for (const w of font.weights) for (const sub of font.subsets) {
-      faces.push({ w, sub, file: base + font.dir + '/' + font.file.replace('{subset}', sub).replace('{weight}', w) });
+    for (const f of [font, head].filter(Boolean)) {
+      for (const w of (f.weightRange ? [f.weights[0]] : f.weights)) for (const sub of f.subsets) {
+        faces.push({ family: f.family, w: f.weightRange || w, sub, file: base + f.dir + '/' + f.file.replace('{subset}', sub).replace('{weight}', w) });
+      }
     }
 
     // lettertypen voor de pagina
     const style = document.createElement('style');
-    style.textContent = faces.map((f) => `@font-face{font-family:"${font.family}";font-weight:${f.w};font-display:block;src:url("${f.file}") format("woff2");unicode-range:${RANGES[f.sub]}}`).join('\n');
+    style.textContent = faces.map((f) => `@font-face{font-family:"${f.family}";font-weight:${f.w};font-display:block;src:url("${f.file}") format("woff2");unicode-range:${RANGES[f.sub]}}`).join('\n');
     document.head.appendChild(style);
 
     // lettertypen ingebed voor de export (html-to-image kan geen externe fonts meenemen)
@@ -57,7 +61,7 @@
       const b64 = (buf) => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
       const parts = await Promise.all(faces.map(async (f) => {
         const buf = await (await fetch(f.file)).arrayBuffer();
-        return `@font-face{font-family:"${font.family}";font-weight:${f.w};src:url(data:font/woff2;base64,${b64(buf)}) format("woff2");unicode-range:${RANGES[f.sub]}}`;
+        return `@font-face{font-family:"${f.family}";font-weight:${f.w};src:url(data:font/woff2;base64,${b64(buf)}) format("woff2");unicode-range:${RANGES[f.sub]}}`;
       }));
       return (fontCss = parts.join('\n'));
     };
@@ -70,7 +74,11 @@
 
     // CSS-variabelen voor de poster (inline op het poster-element, zodat de export ze meeneemt)
     const check = (stroke) => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${encodeURIComponent(stroke)}' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")`;
-    brand.posterVars = { '--primary': c.primary, '--tint': c.tint, '--ink': c.text, '--font': fam, '--check-w': check('#ffffff'), '--check-a': check(c.primary) };
+    const headFam = head ? `"${head.family}",${fam}` : fam;
+    // logo met eigen plek/maat (brand.logoBox, in poster-px bij formaat 1:1); zonder logoBox geldt de standaardmaat uit de css
+    const lb = brand.logoBox;
+    brand.logoStyle = () => (lb ? `left:calc(${lb.left}px*var(--k));top:calc(${lb.top}px*var(--k));width:calc(${lb.width}px*var(--k));height:calc(${lb.height}px*var(--k));object-fit:contain;object-position:${lb.align || 'left center'}` : '');
+    brand.posterVars = { '--primary': c.primary, '--tint': c.tint, '--ink': c.text, '--font': fam, '--font-head': headFam, ...(head ? { '--hs': String(head.scale || 1), '--hlh': String(head.lineHeight || 1.25), '--hpad': String(head.padBottom ?? 0.12) } : {}), '--check-w': check('#ffffff'), '--check-a': check(c.primary) };
     return brand;
   }
 
