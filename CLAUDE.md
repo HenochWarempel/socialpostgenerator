@@ -33,20 +33,30 @@ Social-afbeeldingengenerator voor diverse kleine ondernemingen (klanten van Ware
 - `brand.js` laadt de config, injecteert `@font-face`, zet de app-kleuren en levert `BRAND.posterVars` (`--primary --tint --ink --font --check-w --check-a`); `app.js` zet die inline op `#poster` (inline, anders neemt de export ze niet mee).
 - CSS-variabelen op de poster heten `--primary`, `--tint`, `--ink`, `--font` (niet meer `--blue`).
 - In i18n-teksten staat `{klant}` voor de klantnaam (vervangen in `t()`).
-- Beperkingen: de vormbestanden (`wave.svg`, `union.svg`, `blob.svg`) bevatten hun eigen kleuren: per klant eigen bestanden aanleveren. Lichte tinten in `app.css` (bijv. `#e4f2f7`) zijn nog Jenson-blauw. Layout/velden zijn nog vacature-specifiek (stap 2).
+- Beperkingen: de vormbestanden (`wave.svg`, `union.svg`, `blob.svg`) bevatten hun eigen kleuren: per klant eigen bestanden aanleveren. Lichte tinten in `app.css` (bijv. `#e4f2f7`) zijn nog Jenson-blauw. 
 - Regressietest: poster van `main` en van deze versie als PNG vergelijken in alle drie formaten (moet byte-identiek zijn).
 
+## Afbeeldingstypen (gedaan, stap 2)
+- Een type = map `public/types/<id>/` met `type.js` (definitie, `Types.register`), `strings.js` (NL/PL-teksten, overschrijven de algemene teksten), `*.css` (layout) en eventueel scripts (`deps`). Het type moet ook als sleutel in `brand.json -> types` staan, anders heeft de klant het niet (en daar staan de vaste teksten/voorwaarden per taal: `presets`).
+- Type kiezen: `?type=<id>` (zonder: eerste type in `brand.json`); keuzelijst in de kop als een klant meer dan één type heeft. Wisselen herlaadt de pagina.
+- `core/types.js` (register + laden), `core/app.js` (generiek: formulier bouwen uit `type.form`, `solve()` voor automatisch inkorten, controle, export). `type.js` levert o.a. `form`, `labelFields`, `formats/sizes`, `listKeys/minLi/liSelector/variants`, `empty/sample`, `renderPass(A,...)`, `checks(A, info)`, `file(state)`; zie de commentaarkop in `core/types.js`.
+- Het formulier wordt gebouwd uit `form` (fieldsets met `items`: `{k,label,ph,kind:'textarea'|'photo',grid:[...]}`); teksten via i18n-sleutels uit `strings.js`. Vaste posterteksten (`labels`) en losse teksten zoals `cta`/`terms` komen uit `presets` en wisselen mee met de posterTaal (`setPosterLang`).
+- `A` (app-API voor `type.js`): `$ $$ esc lines svg t BRAND poster presets state qrSvg fitLoop`. `fitLoop(el, over, afterSet)` zoekt de schaal `--f`.
+- Typen: **vacature** (importer: tekst/bestand/AI -> velden; alleen dit type heeft `importer`, de importkaart is anders verborgen) en **aanbieding** (titel, foto met prijs/voordeel, punten, geldigheid, voorwaarden; formaten 1:1, 4:5, story 9:16). Elk type heeft een eigen CSS met eigen `.poster`-basis; gedeelde stukken (blob/logo/voet/contactpillen) staan nog dubbel: bij het derde type naar `core/poster-base.css` trekken.
+- CSS van het type wordt vóór `core/app.css` ingevoegd: de volgorde in de cascade moet gelijk blijven (`.card h2` in `app.css` wint bewust van `.p-sec h2`; verandert de koppen als je dit omdraait).
+- Nieuw type toevoegen: map maken, `type.js`/`strings.js`/css schrijven, `types.<id>.presets` in `brand.json` van de klant. Testen met extreem lange en korte inhoud in alle formaten.
+- Regressietest vacature: poster van de vorige `main` en van deze versie vergelijken als PNG in alle formaten (moet byte-identiek zijn).
+
 ## Bestandsoverzicht (huidige staat)
-- `public/index.html`, `app.css`: de app-UI.
-- `public/app.js`: state, formulier, renderen van de poster, solve/fit, checks, export.
-- `public/poster.css`: posterlayout (vacature); kleuren/font via variabelen uit de klantconfig.
-- `public/brand.js`: laadt klantconfig en thema. `public/clients/<klant>/`: alles klantspecifiek.
-- `public/parser.js`, `ai.js`, `hyphen.js`, `i18n.js`: herkenning, AI, woordafbreking, teksten.
+- `public/index.html`: app-UI (leeg geraamte; formulier, formaatknoppen en typekeuze worden door `core/app.js` gevuld).
+- `public/core/`: `app.js` (motor), `types.js`, `brand.js` (klantconfig + thema), `i18n.js` (algemene teksten), `hyphen.js`, `app.css`.
+- `public/types/<type>/`: alles per afbeeldingstype (zie boven). `vacature` heeft ook `parser.js`, `ai.js`.
+- `public/clients/<klant>/`: alles klantspecifiek (zie Klantconfig).
 - `public/vendor/`: libs.
 
 ## Roadmap (nog te doen)
 1. ~~Klantconfig~~ (gedaan, zie boven). Nog open: voorwaarden/vaste teksten per type buiten `presets`, `brand.md` per klant, beschikbare types per klant.
-2. **Afbeeldingstypen als sjablonen:** elk type (aanbieding, quote, evenement, product, carrousel) heeft een veldenlijst, een render-functie en layout-CSS; app-formulier wordt uit de veldenlijst gegenereerd in plaats van vaste vacaturevelden. Vacature blijft als type voor Jenson.
+2. ~~Afbeeldingstypen als sjablonen~~ (gedaan: vacature + aanbieding). Nog te doen: quote, evenement, product; gedeelde posteronderdelen naar `core/poster-base.css`.
 3. **Carrousel:** meerdere slides per afbeelding, export als reeks PNG's (zip) of meerdere PDF-pagina's.
 4. ~~Jenson als eerste klant migreren~~ (gedaan met stap 1); daarna eerste nieuwe klant.
 5. Optioneel: eenvoudige beheerpagina voor klanten, per klant afgeschermde link.

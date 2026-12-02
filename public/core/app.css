@@ -76,3 +76,5 @@ details.ai label.check input{width:auto;margin:0}
 details.ai .btn{margin-top:10px}
 .badge{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;background:#e4f2f7;color:var(--muted);font-size:12px;font-weight:600}
 .badge.on{background:var(--green);color:#fff}
+label.typesel{display:inline-flex;align-items:center;gap:8px;font-size:14px;margin:0} label.typesel select{width:auto;margin:0;padding:6px 10px}
+.typesel[hidden]{display:none}
